@@ -9,7 +9,7 @@ export function Hero() {
     >
       {/* Imagem de fundo. */}
       <Image
-        src="/images/focus.png"
+        src="/images/focus.webp"
         alt="Close-up do olhar de uma mulher negra brasileira sobreposto a uma cena urbana movimentada, com pessoas diversas ao fundo."
         fill
         priority

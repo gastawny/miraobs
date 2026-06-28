@@ -9,10 +9,12 @@ import { Parceiros } from "@/components/sections/parceiros";
 import { QuandoNosChamar } from "@/components/sections/quando-nos-chamar";
 import { QuemFaz } from "@/components/sections/quem-faz";
 import { QuemSomos } from "@/components/sections/quem-somos";
+import { PersonJsonLd } from "@/components/seo/structured-data";
 
 export default function Home() {
   return (
     <>
+      <PersonJsonLd />
       <Navbar />
 
       <main id="conteudo" className="flex-1">

@@ -10,7 +10,7 @@ import { siteConfig } from "@/lib/site-config";
  */
 
 export const metadata: Metadata = {
-  title: "Declaração de Acessibilidade — MIRA",
+  title: "Declaração de Acessibilidade",
   description:
     "Compromisso e recursos de acessibilidade do site da MIRA (WCAG 2.2 / ABNT NBR 17225).",
 };

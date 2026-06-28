@@ -10,12 +10,34 @@ export interface SectionDef {
 
 export const siteConfig = {
   brand: "MIRA",
+  /** Nome completo usado em title/OG/JSON-LD. */
+  name: "MIRA — Observatório da sociedade brasileira",
   tagline:
     "Observatório voltado à análise e interpretação da sociedade brasileira.",
+  /** Descrição padrão para metadata (reaproveita a tagline). */
+  description:
+    "Observatório voltado à análise e interpretação da sociedade brasileira.",
+  /** Domínio de produção — base de todas as URLs absolutas (canonical, OG, sitemap). */
+  url: "https://miraobs.com",
   email: "contato@miraobs.com",
   phone: "41 98467-5268",
   instagram: "https://www.instagram.com/jessica.cosa/",
   linkedin: "https://www.linkedin.com/in/j%C3%A9ssica-cosa/",
+  /** Palavras-chave (PT-BR) para metadata. */
+  keywords: [
+    "observatório",
+    "pesquisa inclusiva",
+    "pesquisa qualitativa",
+    "diversidade e inclusão",
+    "acessibilidade",
+    "comportamento de consumo",
+    "inovação inclusiva",
+    "sociedade brasileira",
+    "Jéssica Cosa",
+  ],
+  /** Cores da marca (espelham os tokens mira-purple / mira-black de globals.css). */
+  themeColor: "#6b4e9e",
+  backgroundColor: "#0d0d0f",
 } as const;
 
 /**

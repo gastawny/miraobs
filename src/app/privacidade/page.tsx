@@ -10,7 +10,7 @@ import { siteConfig } from "@/lib/site-config";
  */
 
 export const metadata: Metadata = {
-  title: "Política de Privacidade — MIRA",
+  title: "Política de Privacidade",
   description:
     "Como a MIRA coleta, usa e protege os dados pessoais, conforme a LGPD.",
 };

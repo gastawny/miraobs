@@ -1,6 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Montserrat } from "next/font/google";
 import { Providers } from "@/components/providers";
+import { SiteJsonLd } from "@/components/seo/structured-data";
+import { founder, siteConfig } from "@/lib/site-config";
 import "./globals.css";
 
 const inter = Inter({
@@ -14,9 +16,49 @@ const montserrat = Montserrat({
 });
 
 export const metadata: Metadata = {
-  title: "MIRA — Observatório da sociedade brasileira",
-  description:
-    "Observatório voltado à análise e interpretação da sociedade brasileira.",
+  metadataBase: new URL(siteConfig.url),
+  title: {
+    default: siteConfig.name,
+    template: `%s — ${siteConfig.brand}`,
+  },
+  description: siteConfig.description,
+  applicationName: siteConfig.brand,
+  keywords: [...siteConfig.keywords],
+  authors: [{ name: founder.name }],
+  creator: founder.name,
+  publisher: siteConfig.brand,
+  category: "research",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    url: "/",
+    siteName: siteConfig.brand,
+    title: siteConfig.name,
+    description: siteConfig.description,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteConfig.name,
+    description: siteConfig.description,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: siteConfig.themeColor,
 };
 
 export default function RootLayout({
@@ -37,6 +79,7 @@ export default function RootLayout({
           Pular para o conteúdo
         </a>
         <Providers>{children}</Providers>
+        <SiteJsonLd />
       </body>
     </html>
   );

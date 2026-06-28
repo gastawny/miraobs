@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+@theme {
+  /* MIRA palette — valores aproximados de image.png, ajustáveis */
+  --color-mira-purple: #6b4e9e;
+  --color-mira-purple-dark: #4e3a75;
+  --color-mira-purple-light: #8a6cc0;
+  --color-mira-black: #0d0d0f;
+  --color-mira-white: #ffffff;
+  --color-mira-gray: #f4f2f7;
+  --color-mira-ink: #1a1722;
+  --color-mira-muted: #6b6677;
+}
+
+@theme inline {
+  --font-display: var(--font-montserrat);
+  --font-sans: var(--font-inter);
+}
+
+:root {
+  --container-max: 1200px;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* compensa a navbar fixa ao navegar por âncoras */
+  scroll-padding-top: 5rem;
+}
+
+body {
+  background-color: var(--color-mira-black);
+  color: var(--color-mira-white);
+  font-family: var(--font-inter), Arial, Helvetica, sans-serif;
+}
+
+/* Visible focus indicator that works on light, dark and purple backgrounds
+   (white ring + purple halo). WCAG 2.4.7. */
+:focus-visible {
+  outline: 2px solid var(--color-mira-white);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--color-mira-purple);
+}
+
+/* Respect the OS "reduce motion" preference for CSS-driven motion. The `motion`
+   library is handled separately via <MotionConfig reducedMotion="user">. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: reduced-motion reset must override Tailwind utilities */
+    animation-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced-motion reset must override Tailwind utilities */
+    animation-iteration-count: 1 !important;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced-motion reset must override Tailwind utilities */
+    transition-duration: 0.01ms !important;
+  }
+}

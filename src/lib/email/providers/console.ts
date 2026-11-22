@@ -19,6 +19,7 @@ export function createConsoleProvider(): EmailProvider {
           `Para:     ${JSON.stringify(message.to)}`,
           `Responder:${JSON.stringify(message.replyTo ?? "—")}`,
           `Assunto:  ${message.subject}`,
+          `Anexos:   ${message.attachments?.map((file) => file.filename).join(", ") || "—"}`,
           "",
           message.text,
           "─".repeat(60),

@@ -50,7 +50,11 @@ inspirados em `../portfolio-site`.
   - `index.ts` — registro + `getEmailProvider()`/`sendEmail()`, resolvidos por
     `EMAIL_PROVIDER` (padrão `mailtrap`; `MAILTRAP_SANDBOX_ID`
     desvia para uma inbox de teste)
-  - `templates/` — monta o `EmailMessage` de cada fluxo
+  - `templates/` — monta o `EmailMessage` de cada fluxo. `layout.ts` é a
+    casca da marca (HTML de email: tabelas + estilos inline, paleta espelhando
+    os tokens, botões, faixas) e embute a logo como anexo inline (`cid:`,
+    `logo.ts`) — todo email feito com `emailLayout` precisa de
+    `attachments: [logoAttachment]`
 
 As imagens do design são **placeholders** hachurados (`PlaceholderImage`);
 soltar os arquivos reais em `public/` e trocar por `<Image>`. Toda a copy fica

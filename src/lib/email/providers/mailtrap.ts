@@ -51,6 +51,18 @@ export function createMailtrapProvider(): EmailProvider {
           text: message.text,
           ...(message.html ? { html: message.html } : {}),
           ...(message.replyTo ? { reply_to: toAddress(message.replyTo) } : {}),
+          ...(message.attachments?.length
+            ? {
+                attachments: message.attachments.map((file) => ({
+                  filename: file.filename,
+                  content: file.content,
+                  type: file.contentType,
+                  ...(file.contentId
+                    ? { content_id: file.contentId, disposition: "inline" }
+                    : { disposition: "attachment" }),
+                })),
+              }
+            : {}),
         });
 
         const id = response.message_ids[0];

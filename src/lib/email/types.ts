@@ -24,6 +24,20 @@ export interface EmailMessage {
   html?: string;
   /** Para onde vai o "Responder" do cliente de email. */
   replyTo?: EmailRecipient;
+  attachments?: EmailAttachment[];
+}
+
+export interface EmailAttachment {
+  filename: string;
+  /** Conteúdo em base64. */
+  content: string;
+  /** MIME type (ex.: `image/png`). */
+  contentType: string;
+  /**
+   * Com `contentId`, o anexo vai embutido (inline) e o HTML o referencia por
+   * `cid:<contentId>` — usado para a logo no corpo do email.
+   */
+  contentId?: string;
 }
 
 /**

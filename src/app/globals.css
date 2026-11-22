@@ -1,44 +1,97 @@
 @import "tailwindcss";
 
 @theme {
-  /* MIRA palette — valores aproximados de image.png, ajustáveis */
-  --color-mira-purple: #6b4e9e;
-  --color-mira-purple-dark: #4e3a75;
-  --color-mira-purple-light: #8a6cc0;
-  --color-mira-black: #0d0d0f;
-  --color-mira-white: #ffffff;
-  --color-mira-gray: #f4f2f7;
-  --color-mira-ink: #1a1722;
-  --color-mira-muted: #6b6677;
+  /* Paleta MIRA_obs — espelha o design "MIRA — Nova LP". Hex só aqui. */
+  --color-mira-purple: #503b7c;
+  --color-mira-purple-dark: #34264f;
+  --color-mira-purple-light: #8c76b8;
+  /* Acento claro (bordas de input, detalhes) e fundo das seções alternadas. */
+  --color-mira-lilac: #d9cfea;
+  --color-mira-mist: #f5f1fa;
+  /* Divisórias sobre fundo claro e base dos placeholders de imagem. */
+  --color-mira-line: #ddd3ea;
+  --color-mira-hatch: #e9e2f3;
+  --color-mira-white: #fefefe;
+  /* Texto: principal, secundário (AA sobre branco e mist) e terciário. */
+  --color-mira-ink: #231f2b;
+  --color-mira-muted: #4f4958;
+  --color-mira-subtle: #6f6878;
+  /* Sobre fundo roxo: texto secundário e divisórias. */
+  --color-mira-on-purple: #e8e1f2;
+  --color-mira-purple-rule: #7a68a2;
+
+  --animate-marquee: marquee 38s linear infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
 }
 
 @theme inline {
-  --font-display: var(--font-montserrat);
-  --font-sans: var(--font-inter);
+  --font-display: var(--font-josefin);
+  --font-sans: var(--font-quicksand);
+}
+
+/* Placeholder de imagem hachurado (fundo claro / fundo roxo). Trocar pelo
+   <Image> real quando as fotos chegarem — ver PlaceholderImage. */
+@utility hatch {
+  background-color: var(--color-mira-hatch);
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-mira-purple) 9%, transparent) 0 1px,
+    transparent 1px 11px
+  );
+}
+
+@utility hatch-dark {
+  background-color: color-mix(
+    in srgb,
+    var(--color-mira-purple) 85%,
+    var(--color-mira-white)
+  );
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-mira-white) 10%, transparent) 0 1px,
+    transparent 1px 11px
+  );
 }
 
 :root {
-  --container-max: 1200px;
+  --container-max: 1280px;
 }
 
 html {
   scroll-behavior: smooth;
-  /* compensa a navbar fixa ao navegar por âncoras */
-  scroll-padding-top: 5rem;
+  /* compensa a navbar sticky ao navegar por âncoras */
+  scroll-padding-top: 5.5rem;
 }
 
 body {
-  background-color: var(--color-mira-black);
-  color: var(--color-mira-white);
-  font-family: var(--font-inter), Arial, Helvetica, sans-serif;
+  background-color: var(--color-mira-white);
+  color: var(--color-mira-ink);
+  font-family: var(--font-quicksand), "Century Gothic", system-ui, sans-serif;
+  font-weight: 500;
 }
 
-/* Visible focus indicator that works on light, dark and purple backgrounds
-   (white ring + purple halo). WCAG 2.4.7. */
+::placeholder {
+  color: var(--color-mira-subtle);
+}
+
+/* Foco visível (WCAG 2.4.7): roxo sobre fundo claro, branco sobre superfícies
+   roxas (seções `purple` e blocos marcados com data-surface="purple"). */
 :focus-visible {
-  outline: 2px solid var(--color-mira-white);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 4px var(--color-mira-purple);
+  outline: 2px solid var(--color-mira-purple);
+  outline-offset: 3px;
+}
+
+[data-section-theme="purple"] :focus-visible,
+[data-surface="purple"] :focus-visible {
+  outline-color: var(--color-mira-white);
 }
 
 /* Respect the OS "reduce motion" preference for CSS-driven motion. The `motion`

@@ -1,17 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Montserrat } from "next/font/google";
+import { Josefin_Sans, Quicksand } from "next/font/google";
 import { Providers } from "@/components/providers";
 import { SiteJsonLd } from "@/components/seo/structured-data";
 import { founder, siteConfig } from "@/lib/site-config";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+const josefin = Josefin_Sans({
+  variable: "--font-josefin",
   subsets: ["latin"],
 });
 
-const montserrat = Montserrat({
-  variable: "--font-montserrat",
+const quicksand = Quicksand({
+  variable: "--font-quicksand",
   subsets: ["latin"],
 });
 
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   authors: [{ name: founder.name }],
   creator: founder.name,
   publisher: siteConfig.brand,
-  category: "research",
+  category: "business",
   alternates: {
     canonical: "/",
   },
@@ -69,12 +69,20 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={`${inter.variable} ${montserrat.variable} h-full antialiased`}
+      className={`${josefin.variable} ${quicksand.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        {/* Sem JS as animações de entrada nunca disparam: mostra tudo direto. */}
+        <noscript>
+          <style>
+            {
+              "[data-reveal]{opacity:1!important;transform:none!important;clip-path:none!important}"
+            }
+          </style>
+        </noscript>
         <a
           href="#conteudo"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-mira-purple focus:px-4 focus:py-2 focus:font-display focus:text-sm focus:font-semibold focus:uppercase focus:tracking-[0.15em] focus:text-mira-white"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:bg-mira-purple focus:px-4 focus:py-3 focus:font-display focus:text-sm focus:font-semibold focus:text-mira-white"
         >
           Pular para o conteúdo
         </a>

@@ -1,57 +1,57 @@
-import Image from "next/image";
 import { SectionWrapper } from "@/components/layout/section-wrapper";
-import { about } from "@/lib/site-config";
+import { RevealItem, Stagger } from "@/components/ui/reveal";
+import { ScrollWords } from "@/components/ui/scroll-words";
+import { Eyebrow } from "@/components/ui/section-heading";
+import { about, sectionsById } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 
-/** Retratos da diversidade brasileira (idade, raça, deficiência). */
-const people = [
-  {
-    src: "/images/photo.jpg",
-    alt: "Senhora idosa fotografando em uma rua de uma comunidade brasileira.",
-    position: "object-center",
-  },
-  {
-    src: "/images/robot.png",
-    alt: "Robô humanoide de mãos dadas com mão humana, representando a colaboração entre humanos e inteligência artificial.",
-    position: "object-center",
-  },
-  {
-    src: "/images/shout.jpg",
-    alt: "Mulher negra falando ao megafone diante de uma comunidade urbana.",
-    position: "object-[38%_center]",
-  },
+const TITLE_ID = "quem-somos-titulo";
+
+/** Cor da borda de cada pilar (escala do roxo ao lilás). */
+const pillarBorders = [
+  "border-mira-purple",
+  "border-mira-purple-light",
+  "border-mira-lilac",
 ];
 
 export function QuemSomos() {
   return (
-    <SectionWrapper id="quem-somos" theme="light" className="text-center">
-      <h2 className="mx-auto max-w-3xl font-display text-2xl font-bold uppercase leading-tight tracking-tight text-mira-ink md:text-4xl">
-        {about.statement}
-      </h2>
-
-      <div className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-3">
-        {people.map((person) => (
-          <div key={person.src} className="flex justify-center">
-            <div className="relative aspect-square w-40 overflow-hidden rounded-full ring-1 ring-mira-purple/10 md:w-48">
-              <Image
-                src={person.src}
-                alt={person.alt}
-                fill
-                sizes="(min-width: 768px) 192px, 160px"
-                className={cn("object-cover", person.position)}
-              />
-            </div>
-          </div>
-        ))}
+    <SectionWrapper
+      section={sectionsById["quem-somos"]}
+      labelledBy={TITLE_ID}
+      className="flex flex-col gap-14"
+    >
+      <div className="grid gap-x-12 gap-y-4 lg:grid-cols-4">
+        <RevealItem>
+          <Eyebrow>{about.eyebrow}</Eyebrow>
+        </RevealItem>
+        {/* A frase "acende" palavra a palavra conforme a rolagem. */}
+        <h2
+          id={TITLE_ID}
+          className="font-display text-[clamp(26px,3vw,42px)] leading-[1.25] font-light tracking-[-0.01em] text-pretty lg:col-span-3"
+        >
+          <ScrollWords value={about.statement} />
+        </h2>
       </div>
 
-      <div className="mx-auto mt-12 max-w-2xl space-y-4 text-mira-muted">
-        {about.paragraphs.map((paragraph) => (
-          <p key={paragraph} className="text-base leading-relaxed md:text-lg">
-            {paragraph}
-          </p>
+      <Stagger as="div" stagger={0.12} className="grid gap-y-6 md:grid-cols-3">
+        {about.pillars.map((pillar, index) => (
+          <RevealItem
+            key={pillar.title}
+            className={cn(
+              "flex flex-col gap-2 border-l-2 py-2 pr-8 pl-6",
+              pillarBorders[index],
+            )}
+          >
+            <h3 className="font-display text-[22px] font-semibold">
+              {pillar.title}
+            </h3>
+            <p className="text-[15px] leading-relaxed text-mira-muted">
+              {pillar.description}
+            </p>
+          </RevealItem>
         ))}
-      </div>
+      </Stagger>
     </SectionWrapper>
   );
 }

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Footer } from "@/components/layout/footer";
-import { siteConfig } from "@/lib/site-config";
+import { Logo } from "@/components/ui/logo";
 
 interface LegalPageProps {
   title: string;
@@ -18,13 +18,10 @@ interface LegalPageProps {
 export function LegalPage({ title, updatedAt, children }: LegalPageProps) {
   return (
     <>
-      <header className="border-b border-black/5 bg-mira-white">
-        <div className="mx-auto flex h-16 w-full max-w-[var(--container-max)] items-center px-6 md:px-8">
-          <Link
-            href="/"
-            className="font-display text-2xl font-bold tracking-[0.25em] text-mira-purple"
-          >
-            {siteConfig.brand}
+      <header className="border-b border-mira-line bg-mira-white">
+        <div className="mx-auto flex w-full max-w-[var(--container-max)] items-center px-5 py-[18px] md:px-10 xl:px-14">
+          <Link href="/" className="flex items-center">
+            <Logo priority />
           </Link>
         </div>
       </header>
@@ -33,12 +30,12 @@ export function LegalPage({ title, updatedAt, children }: LegalPageProps) {
         <div className="mx-auto w-full max-w-3xl px-6 py-16 md:px-8 md:py-20">
           <Link
             href="/"
-            className="font-display text-xs font-semibold uppercase tracking-[0.15em] text-mira-purple hover:underline"
+            className="font-display text-sm font-semibold text-mira-purple hover:underline"
           >
             ← Voltar ao início
           </Link>
 
-          <h1 className="mt-6 font-display text-3xl font-bold uppercase tracking-tight md:text-4xl">
+          <h1 className="mt-6 font-display text-4xl font-light tracking-[-0.02em] md:text-5xl">
             {title}
           </h1>
           {updatedAt && (

@@ -1,52 +1,73 @@
 "use client";
 
-import { motion } from "motion/react";
+import { motion, type Variants } from "motion/react";
 import type { ReactNode } from "react";
-import type { SectionTheme } from "@/lib/site-config";
+import type { SectionDef, SectionTheme } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 
 const themeClasses: Record<SectionTheme, string> = {
-  dark: "bg-mira-black text-mira-white",
   light: "bg-mira-white text-mira-ink",
-  gray: "bg-mira-gray text-mira-ink",
+  mist: "bg-mira-mist text-mira-ink",
   purple: "bg-mira-purple text-mira-white",
 };
 
 interface SectionWrapperProps {
-  id: string;
-  theme?: SectionTheme;
+  /** Registro da seção em `site-config.ts` (id + tema). */
+  section: SectionDef;
+  /** id do título da seção — vira o nome acessível da região. */
+  labelledBy?: string;
+  /** Orquestra a entrada dos `RevealItem`. Desligar se a seção tem gatilho próprio. */
+  reveal?: boolean;
+  /** Classes do container interno (sobrescrevem padding/largura). */
   className?: string;
+  /** Conteúdo full-bleed depois do container (ex.: faixas decorativas). */
+  trailing?: ReactNode;
   children: ReactNode;
 }
 
+/** Só orquestra: quem anima são os `RevealItem` dentro da seção. */
+const orchestrate: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.1, delayChildren: 0.05 } },
+};
+
+const containerClass =
+  "mx-auto w-full max-w-[var(--container-max)] px-5 py-[clamp(72px,8vw,112px)] md:px-10 xl:px-14";
+
 /**
- * Full-bleed section with a themed flat background and a scroll-reveal on its
- * inner container. Every home section should be wrapped by this component.
+ * Full-bleed section with a themed flat background. Every home section should
+ * be wrapped by this component. With `reveal`, the inner container triggers
+ * once on view and staggers its `RevealItem` descendants (see ui/reveal.tsx).
  */
 export function SectionWrapper({
-  id,
-  theme = "light",
+  section,
+  labelledBy,
+  reveal = true,
   className,
+  trailing,
   children,
 }: SectionWrapperProps) {
   return (
     <section
-      id={id}
-      data-section-theme={theme}
-      className={cn("w-full", themeClasses[theme])}
+      id={section.id}
+      aria-labelledby={labelledBy}
+      data-section-theme={section.theme}
+      className={cn("w-full", themeClasses[section.theme])}
     >
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-100px" }}
-        transition={{ duration: 0.5, ease: "easeOut" }}
-        className={cn(
-          "mx-auto w-full max-w-[var(--container-max)] px-6 py-20 md:px-8 md:py-28",
-          className,
-        )}
-      >
-        {children}
-      </motion.div>
+      {reveal ? (
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "0px 0px -100px 0px" }}
+          variants={orchestrate}
+          className={cn(containerClass, className)}
+        >
+          {children}
+        </motion.div>
+      ) : (
+        <div className={cn(containerClass, className)}>{children}</div>
+      )}
+      {trailing}
     </section>
   );
 }

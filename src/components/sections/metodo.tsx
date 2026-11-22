@@ -1,142 +1,199 @@
+"use client";
+
+import type { Variants } from "motion/react";
 import { SectionWrapper } from "@/components/layout/section-wrapper";
-import { MiraMark, MiraMarkPaths } from "@/components/ui/mira-mark";
-import { method } from "@/lib/site-config";
+import {
+  EASE_OUT,
+  RevealItem,
+  Stagger,
+  slideRight,
+} from "@/components/ui/reveal";
+import { Eyebrow } from "@/components/ui/section-heading";
+import { Triangle } from "@/components/ui/triangle";
+import { method, sectionsById } from "@/lib/site-config";
+import { cn } from "@/lib/utils";
 
-/** Selo circular "MIRA OBS" com a marca (montanha em fatias) ao centro. */
-function MiraBadge() {
-  return (
-    <div className="relative grid size-40 place-items-center">
-      {/* Anel + texto curvado */}
-      <svg
-        viewBox="0 0 160 160"
-        className="absolute inset-0 size-full"
-        aria-hidden="true"
-      >
-        <title>MIRA OBS</title>
-        <defs>
-          <path
-            id="badge-arc"
-            d="M80 80 m-58 0 a58 58 0 1 1 116 0 a58 58 0 1 1 -116 0"
-          />
-        </defs>
-        <circle
-          cx="80"
-          cy="80"
-          r="70"
-          fill="none"
-          stroke="var(--color-mira-purple)"
-          strokeWidth="1.5"
-        />
-        <circle
-          cx="80"
-          cy="80"
-          r="58"
-          fill="none"
-          stroke="var(--color-mira-purple)"
-          strokeWidth="1"
-          strokeDasharray="2 4"
-        />
-        <text
-          fill="var(--color-mira-purple)"
-          className="font-display"
-          fontSize="13"
-          letterSpacing="6"
-          fontWeight="700"
-        >
-          <textPath href="#badge-arc" startOffset="50%" textAnchor="middle">
-            MIRA OBS
-          </textPath>
-        </text>
-      </svg>
+const TITLE_ID = "metodo-titulo";
 
-      {/* Marca da MIRA ao centro */}
-      <MiraMark className="relative size-20 text-mira-purple" />
-    </div>
-  );
-}
+const circle =
+  "absolute box-border flex aspect-square w-[60%] rounded-full border-2";
+const circleLabel = "font-display text-[clamp(15px,1.6vw,20px)] font-semibold";
 
-/** Diagrama de triangulação: Pesquisa (topo), Estratégia (esq.), Inclusão (dir.). */
-function TriangulationDiagram() {
-  const { pillars } = method;
-  return (
-    <div className="mt-6">
-      <svg
-        viewBox="0 0 300 250"
-        className="mx-auto w-full max-w-sm text-mira-white"
-        aria-hidden="true"
-      >
-        <title>{method.diagramTitle}</title>
-        {/* Triângulo = marca da MIRA; os três pilares ficam nos vértices */}
-        <g transform="translate(10 -15.5) scale(1.4)" fill="currentColor">
-          <MiraMarkPaths />
-        </g>
-        <text
-          x="150"
-          y="18"
-          textAnchor="middle"
-          fill="currentColor"
-          fontSize="15"
-          fontWeight="600"
-        >
-          {pillars.top}
-        </text>
-        <text
-          x="50"
-          y="240"
-          textAnchor="middle"
-          fill="currentColor"
-          fontSize="15"
-          fontWeight="600"
-        >
-          {pillars.left}
-        </text>
-        <text
-          x="250"
-          y="240"
-          textAnchor="middle"
-          fill="currentColor"
-          fontSize="15"
-          fontWeight="600"
-        >
-          {pillars.right}
-        </text>
-      </svg>
-    </div>
-  );
-}
+/** Triangulação: os três círculos partem afastados e convergem na interseção. */
+const converge: Variants = {
+  hidden: ({ x, y }: { x: number; y: number }) => ({ opacity: 0, x, y }),
+  visible: {
+    opacity: 1,
+    x: 0,
+    y: 0,
+    transition: { duration: 1.1, ease: EASE_OUT },
+  },
+};
+
+/** O selo M.I.R.A. "carimba" no centro depois que os círculos se encontram. */
+const stamp: Variants = {
+  hidden: { opacity: 0, scale: 0.4 },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    transition: { type: "spring", stiffness: 260, damping: 16, delay: 0.5 },
+  },
+};
+
+/** Cada passo entra e, em seguida, seus triângulos aparecem um a um. */
+const step: Variants = {
+  hidden: { opacity: 0, y: 24 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.7,
+      ease: EASE_OUT,
+      delayChildren: 0.25,
+      staggerChildren: 0.12,
+    },
+  },
+};
+
+const pop: Variants = {
+  hidden: { opacity: 0, scale: 0 },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    transition: { type: "spring", stiffness: 400, damping: 18 },
+  },
+};
 
 export function Metodo() {
   return (
-    <SectionWrapper id="metodo" theme="gray" className="!px-0 md:!px-0">
-      <div className="grid grid-cols-1 overflow-hidden rounded-2xl shadow-sm md:grid-cols-2">
-        {/* Coluna esquerda — claro */}
-        <div className="flex flex-col items-center justify-center gap-6 bg-mira-white px-6 py-14 text-center md:px-10">
-          <MiraBadge />
-          <div>
-            <h2 className="font-display text-3xl font-bold uppercase tracking-tight text-mira-ink md:text-4xl">
-              Método M.I.R.A
-            </h2>
-            <p className="mt-3 text-sm text-mira-muted">{method.subtitle}</p>
-          </div>
+    <SectionWrapper
+      section={sectionsById.metodo}
+      labelledBy={TITLE_ID}
+      className="flex flex-col gap-[clamp(40px,5vw,64px)]"
+    >
+      <div className="grid items-center gap-x-20 gap-y-12 lg:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-5">
+          <RevealItem>
+            <Eyebrow>{method.eyebrow}</Eyebrow>
+          </RevealItem>
+          <Stagger
+            as="h2"
+            id={TITLE_ID}
+            stagger={0.12}
+            className="font-display text-[clamp(30px,3.6vw,52px)] leading-[1.08] font-light tracking-[-0.02em] [overflow-wrap:anywhere]"
+          >
+            {method.acronym.map((word) => (
+              <RevealItem
+                as="span"
+                key={word.initial}
+                variants={slideRight}
+                className="block"
+              >
+                <strong className="font-bold text-mira-purple">
+                  {word.initial}
+                </strong>
+                {word.rest}
+              </RevealItem>
+            ))}
+          </Stagger>
+          <RevealItem
+            as="p"
+            className="max-w-[520px] text-base leading-[1.65] text-mira-muted"
+          >
+            {method.body}
+          </RevealItem>
         </div>
 
-        {/* Coluna direita — roxo */}
-        <div className="bg-mira-purple px-6 py-14 text-mira-white md:px-10">
-          <p className="leading-relaxed text-mira-white/85">{method.body}</p>
-          <h3 className="mt-8 text-center font-display text-lg font-semibold tracking-wide">
-            {method.diagramTitle}
-          </h3>
-          <TriangulationDiagram />
-          <div className="mt-6 text-center">
-            <a
-              href="#contato"
-              className="inline-flex rounded bg-mira-purple-dark px-6 py-2.5 font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-mira-white transition-colors hover:bg-mira-black/40"
+        <Stagger
+          role="img"
+          aria-label={method.diagram.label}
+          stagger={0}
+          className="relative aspect-[1/0.95] w-full max-w-[480px] justify-self-center"
+        >
+          <RevealItem
+            variants={converge}
+            custom={{ x: 0, y: -48 }}
+            className={cn(
+              circle,
+              "top-0 left-[20%] justify-center border-mira-purple bg-mira-purple/16 pt-[20%]",
+            )}
+          >
+            <span className={circleLabel}>{method.diagram.top}</span>
+          </RevealItem>
+          <RevealItem
+            variants={converge}
+            custom={{ x: -48, y: 28 }}
+            className={cn(
+              circle,
+              "bottom-0 left-0 items-end border-mira-purple-light bg-mira-purple-light/16 pb-[26%] pl-[14%]",
+            )}
+          >
+            <span className={circleLabel}>{method.diagram.left}</span>
+          </RevealItem>
+          <RevealItem
+            variants={converge}
+            custom={{ x: 48, y: 28 }}
+            className={cn(
+              circle,
+              "right-0 bottom-0 items-end justify-end border-mira-purple bg-mira-purple/10 pr-[12%] pb-[26%]",
+            )}
+          >
+            <span className={circleLabel}>{method.diagram.right}</span>
+          </RevealItem>
+          <span className="absolute top-[57%] left-1/2 -translate-1/2">
+            <RevealItem
+              as="span"
+              variants={stamp}
+              className="block bg-mira-purple px-3 py-2 font-display text-[clamp(14px,1.5vw,18px)] font-bold tracking-[0.06em] whitespace-nowrap text-mira-white"
             >
-              Saiba mais
-            </a>
-          </div>
-        </div>
+              {method.diagram.center}
+            </RevealItem>
+          </span>
+        </Stagger>
       </div>
+
+      <Stagger
+        as="ol"
+        stagger={0.15}
+        className="grid divide-y-2 divide-mira-purple md:grid-cols-3 md:divide-x-2 md:divide-y-0"
+      >
+        {method.steps.map((label, index) => {
+          const last = index === method.steps.length - 1;
+          return (
+            <RevealItem
+              as="li"
+              key={label}
+              variants={step}
+              className={cn(
+                "flex flex-col gap-2.5 px-6 pt-6 pb-[26px]",
+                last ? "bg-mira-purple text-mira-white" : "bg-mira-white",
+              )}
+            >
+              {/* 1, 2 e 3 triângulos: a progressão do método. */}
+              <span className="flex gap-1">
+                {method.steps.slice(0, index + 1).map((marker) => (
+                  <RevealItem
+                    as="span"
+                    key={marker}
+                    variants={pop}
+                    className="flex origin-bottom"
+                  >
+                    <Triangle
+                      className={cn(
+                        "h-5 w-3.5",
+                        last ? "text-mira-white" : "text-mira-purple",
+                      )}
+                    />
+                  </RevealItem>
+                ))}
+              </span>
+              <span className="font-display text-[22px] leading-[1.2] font-semibold">
+                {label}
+              </span>
+            </RevealItem>
+          );
+        })}
+      </Stagger>
     </SectionWrapper>
   );
 }

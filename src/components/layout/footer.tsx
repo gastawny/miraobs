@@ -1,75 +1,69 @@
 import Link from "next/link";
-import { navItems, siteConfig } from "@/lib/site-config";
+import { Logo } from "@/components/ui/logo";
+import { footerNav, siteConfig } from "@/lib/site-config";
+
+const linkClass =
+  "text-mira-muted no-underline transition-colors hover:text-mira-purple";
 
 export function Footer() {
   return (
-    <footer className="bg-mira-black text-mira-white">
-      <div className="mx-auto grid w-full max-w-[var(--container-max)] gap-8 px-6 py-14 md:grid-cols-3 md:px-8">
-        <div>
-          <p className="font-display text-2xl font-bold tracking-[0.25em] text-mira-purple-light">
-            {siteConfig.brand}
-          </p>
-          <p className="mt-3 max-w-xs text-sm text-mira-white/60">
-            {siteConfig.tagline}
-          </p>
-        </div>
+    <footer className="bg-mira-white text-mira-ink">
+      <div className="mx-auto flex w-full max-w-[var(--container-max)] flex-col gap-9 px-5 pt-12 pb-7 md:px-10 xl:px-14">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(180px,100%),1fr))] items-start gap-x-10 gap-y-7">
+          <Link href="/" className="self-start">
+            <Logo className="h-[72px]" />
+          </Link>
 
-        <nav className="flex flex-col gap-2">
-          <p className="mb-1 font-display text-xs font-semibold uppercase tracking-[0.15em] text-mira-white/60">
-            Navegação
-          </p>
-          {navItems.map((item) => (
-            <a
-              key={item.id}
-              href={`/#${item.id}`}
-              className="text-sm text-mira-white/70 transition-colors hover:text-mira-white"
+          {footerNav.map((group) => (
+            <nav
+              key={group.title}
+              aria-label={group.title}
+              className="flex flex-col gap-2 text-sm"
             >
-              {item.label}
-            </a>
+              <span className="font-display text-[15px] font-bold">
+                {group.title}
+              </span>
+              {group.links.map((link) => (
+                <a key={link.label} href={link.href} className={linkClass}>
+                  {link.label}
+                </a>
+              ))}
+            </nav>
           ))}
-        </nav>
 
-        <div className="flex flex-col gap-2">
-          <p className="mb-1 font-display text-xs font-semibold uppercase tracking-[0.15em] text-mira-white/60">
-            Contato
-          </p>
-          <a
-            href={`mailto:${siteConfig.email}`}
-            className="text-sm text-mira-white/70 transition-colors hover:text-mira-white"
-          >
-            {siteConfig.email}
-          </a>
-          <a
-            href={`tel:+55${siteConfig.phone.replace(/\D/g, "")}`}
-            className="text-sm text-mira-white/70 transition-colors hover:text-mira-white"
-          >
-            {siteConfig.phone}
-          </a>
-
-          <p className="mb-1 mt-4 font-display text-xs font-semibold uppercase tracking-[0.15em] text-mira-white/60">
-            Legal
-          </p>
-          <Link
-            href="/privacidade"
-            className="text-sm text-mira-white/70 transition-colors hover:text-mira-white"
-          >
-            Política de Privacidade
-          </Link>
-          <Link
-            href="/acessibilidade"
-            className="text-sm text-mira-white/70 transition-colors hover:text-mira-white"
-          >
-            Acessibilidade
-          </Link>
+          <nav aria-label="Contato" className="flex flex-col gap-2 text-sm">
+            <span className="font-display text-[15px] font-bold">Contato</span>
+            <a href={`mailto:${siteConfig.email}`} className={linkClass}>
+              {siteConfig.email}
+            </a>
+            <a href={siteConfig.whatsappUrl} className={linkClass}>
+              {siteConfig.phone}
+            </a>
+            <a href={siteConfig.url} className={linkClass}>
+              {siteConfig.displayUrl}
+            </a>
+          </nav>
         </div>
-      </div>
 
-      <div className="border-t border-mira-white/10">
-        <div className="mx-auto w-full max-w-[var(--container-max)] px-6 py-5 md:px-8">
-          <p className="text-xs text-mira-white/60">
-            © {new Date().getFullYear()} {siteConfig.brand}. Todos os direitos
-            reservados.
-          </p>
+        <div className="flex flex-wrap justify-between gap-3 border-t-2 border-mira-purple pt-5 text-[13px] text-mira-muted">
+          <span>
+            © {new Date().getFullYear()} {siteConfig.brand} · Pesquisa |
+            Estratégia | Inclusão
+          </span>
+          <span className="flex flex-wrap gap-6">
+            <Link
+              href="/privacidade"
+              className="underline hover:text-mira-purple"
+            >
+              Política de Privacidade
+            </Link>
+            <Link
+              href="/acessibilidade"
+              className="underline hover:text-mira-purple"
+            >
+              Acessibilidade
+            </Link>
+          </span>
         </div>
       </div>
     </footer>

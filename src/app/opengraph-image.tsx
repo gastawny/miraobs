@@ -1,14 +1,16 @@
 import { ImageResponse } from "next/og";
-import { siteConfig } from "@/lib/site-config";
+import { hero, siteConfig } from "@/lib/site-config";
 
 /* Imagem de compartilhamento social (Open Graph / Twitter card) gerada
  * dinamicamente — detectada automaticamente pelo Next.js e injetada em
  * openGraph.images e twitter.images. Apenas flexbox (limitação do next/og).
- * Cores espelham os tokens mira-black / mira-purple de globals.css. */
+ * Cores espelham os tokens mira-white / mira-purple / mira-ink de globals.css. */
 
 export const alt = siteConfig.name;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+
+const purple = "#503b7c";
 
 export default function OpengraphImage() {
   return new ImageResponse(
@@ -19,44 +21,53 @@ export default function OpengraphImage() {
         display: "flex",
         flexDirection: "column",
         justifyContent: "center",
-        padding: "96px",
-        background:
-          "radial-gradient(circle at 80% 20%, #6b4e9e 0%, #0d0d0f 60%)",
-        color: "#ffffff",
+        padding: "88px 96px",
+        background: "#fefefe",
+        color: "#231f2b",
         fontFamily: "sans-serif",
+        borderBottom: `24px solid ${purple}`,
       }}
     >
       <div
         style={{
-          fontSize: 28,
-          letterSpacing: "0.35em",
+          display: "flex",
+          alignItems: "center",
+          gap: 20,
+          fontSize: 26,
+          fontWeight: 600,
+          letterSpacing: "0.24em",
           textTransform: "uppercase",
-          color: "#c9b8e6",
+          color: purple,
         }}
       >
-        Observatório de Pesquisa Inclusiva
+        <div style={{ width: 64, height: 3, background: purple }} />
+        {hero.eyebrow}
       </div>
       <div
         style={{
-          fontSize: 200,
-          fontWeight: 800,
-          letterSpacing: "0.05em",
+          display: "flex",
+          flexDirection: "column",
+          fontSize: 92,
           lineHeight: 1,
-          marginTop: 24,
+          letterSpacing: "-0.03em",
+          marginTop: 36,
+        }}
+      >
+        <span style={{ fontWeight: 300 }}>{hero.titleLead}</span>
+        <span style={{ fontWeight: 700, color: purple }}>
+          {hero.titleAccent}
+        </span>
+      </div>
+      <div
+        style={{
+          fontSize: 36,
+          fontWeight: 700,
+          letterSpacing: "0.04em",
+          marginTop: 48,
+          color: purple,
         }}
       >
         {siteConfig.brand}
-      </div>
-      <div
-        style={{
-          fontSize: 40,
-          lineHeight: 1.3,
-          marginTop: 32,
-          maxWidth: 820,
-          color: "#e6e0f0",
-        }}
-      >
-        {siteConfig.tagline}
       </div>
     </div>,
     { ...size },

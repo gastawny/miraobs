@@ -15,8 +15,14 @@ import { cn } from "@/lib/utils";
 
 const TITLE_ID = "metodo-titulo";
 
+/*
+ * Geometria (W = largura do diagrama): raio 0,33W, centros a ~0,2W do
+ * centroide. Os círculos se sobrepõem o bastante para o "M.I.R.A." caber
+ * inteiro na interseção dos três (centroide a 55,1% da altura). Paddings em %
+ * são relativos a W e põem cada rótulo no meio da área só daquele círculo.
+ */
 const circle =
-  "absolute box-border flex aspect-square w-[60%] rounded-full border-2";
+  "absolute box-border flex aspect-square w-[66%] rounded-full border-2";
 const circleLabel = "font-display text-[clamp(15px,1.6vw,20px)] font-semibold";
 
 /** Triangulação: os três círculos partem afastados e convergem na interseção. */
@@ -108,14 +114,14 @@ export function Metodo() {
           role="img"
           aria-label={method.diagram.label}
           stagger={0}
-          className="relative aspect-[1/0.95] w-full max-w-[480px] justify-self-center"
+          className="relative aspect-[1/0.955] w-full max-w-[480px] justify-self-center"
         >
           <RevealItem
             variants={converge}
             custom={{ x: 0, y: -48 }}
             className={cn(
               circle,
-              "top-0 left-[20%] justify-center border-mira-purple bg-mira-purple/16 pt-[20%]",
+              "top-0 left-[17%] justify-center border-mira-purple bg-mira-purple/16 pt-[15%]",
             )}
           >
             <span className={circleLabel}>{method.diagram.top}</span>
@@ -125,7 +131,7 @@ export function Metodo() {
             custom={{ x: -48, y: 28 }}
             className={cn(
               circle,
-              "bottom-0 left-0 items-end border-mira-purple-light bg-mira-purple-light/16 pb-[26%] pl-[14%]",
+              "bottom-0 left-0 items-end border-mira-purple-light bg-mira-purple-light/16 pb-[23%] pl-[9%]",
             )}
           >
             <span className={circleLabel}>{method.diagram.left}</span>
@@ -135,16 +141,17 @@ export function Metodo() {
             custom={{ x: 48, y: 28 }}
             className={cn(
               circle,
-              "right-0 bottom-0 items-end justify-end border-mira-purple bg-mira-purple/10 pr-[12%] pb-[26%]",
+              "right-0 bottom-0 items-end justify-end border-mira-purple bg-mira-purple/10 pr-[7%] pb-[23%]",
             )}
           >
             <span className={circleLabel}>{method.diagram.right}</span>
           </RevealItem>
-          <span className="absolute top-[57%] left-1/2 -translate-1/2">
+          {/* Centroide da interseção dos três círculos. */}
+          <span className="absolute top-[55.1%] left-1/2 -translate-1/2">
             <RevealItem
               as="span"
               variants={stamp}
-              className="block bg-mira-purple px-3 py-2 font-display text-[clamp(14px,1.5vw,18px)] font-bold tracking-[0.06em] whitespace-nowrap text-mira-white"
+              className="block font-display text-[clamp(17px,1.9vw,24px)] font-bold tracking-[0.06em] whitespace-nowrap text-mira-purple"
             >
               {method.diagram.center}
             </RevealItem>

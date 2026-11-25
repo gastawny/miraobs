@@ -29,8 +29,8 @@ inspirados em `../portfolio-site`.
 - `src/components/sections/` — um arquivo por seção da home, na ordem: `hero`
   (banner full-bleed: foto + véu roxo + visor sobre a íris), `clientes`
   (marquee de logos com botão pausar), `quem-somos`, `solucoes` (colunas que
-  expandem), `embalagens`, `quando-nos-chamar`, `cases` (visualizador),
-  `experiencia`, `metodo`, `movimento` (agenda com links externos),
+  expandem), `embalagens`, `quando-nos-chamar`, `cases` (desktop: lista + detalhe ao lado; mobile: acordeão — o case abre logo abaixo do item e a página rola até ele se ficou acima da tela),
+  `experiencia`, `metodo`, `movimento` (carrossel de eventos com scroll-snap: trilho que sangra até a borda direita, setas + indicador de rolagem; card = foto + detalhe sobreposto opcional `inset` círculo/faixa + links externos),
   `parceiros` (lista de parceiros + carrossel de depoimentos), `contato` (`"use client"` — form não-controlado via
   `useActionState` + server action; funciona sem JS)
 - `src/components/ui/` — primitivos: `section-heading` (`Eyebrow`,
@@ -93,11 +93,13 @@ renderizam**: preencher no config faz o conteúdo aparecer.
 - Listas longas ou blocos altos usam `<Stagger>` (gatilho próprio), para não
   animarem fora da tela. Hero usa `Stagger trigger="mount"`.
 - Assinaturas: hero "visor focando" (foto assenta de 1.08→1 sem opacidade,
-  para não atrasar o LCP; cantoneiras/mira fecham sobre a pupila; só ≥ xl).
+  para não atrasar o LCP; cantoneiras/mira fecham sobre a pupila).
   A foto do hero não usa `object-cover`: é escalada/deslocada (container query
-  units) para que `hero.pupil` (ponto na imagem) caia em `hero.target` (ponto
-  no hero), onde o visor é desenhado — trocar a foto exige medir a pupila de
-  novo. `ScrollWords` em Quem
+  units) para que `hero.pupil` (ponto na imagem) caia em `hero.targets`
+  (ponto no quadro da foto, com `zoom`), onde o visor é desenhado — trocar a
+  foto exige medir a pupila de novo. Mobile (< lg): o quadro é uma faixa no
+  topo (`min(42svh,400px)`) que se dissolve no roxo, com o texto abaixo;
+  desktop: o hero inteiro, com véu lateral. O visor some só entre lg e xl. `ScrollWords` em Quem
   somos, círculos convergindo no Método, `CountUp` nos números, layout
   animation nas colunas de Soluções, `layoutId` no destaque dos Cases,
   `AnimatePresence` nos Cases/carrosséis/status do form, barra de progresso

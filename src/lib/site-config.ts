@@ -147,9 +147,16 @@ export const hero = {
    * aparecem as fibras da íris).
    */
   pupil: { x: 0.624, y: 0.379 },
-  /** Onde a pupila fica NO HERO (fração 0–1): a foto é escalada/deslocada
-   *  para isso e a mira do visor é desenhada nesse ponto. */
-  target: { x: 0.68, y: 0.46 },
+  /**
+   * Onde a pupila fica no quadro da foto (fração 0–1) e a escala mínima
+   * (`zoom` × largura do quadro): a foto é escalada/deslocada para isso e a
+   * mira é desenhada nesse ponto. Mobile (< lg): o quadro é uma faixa no topo
+   * do hero, com o olho ampliado; desktop: o hero inteiro.
+   */
+  targets: {
+    mobile: { x: 0.5, y: 0.5, zoom: 2.2 },
+    desktop: { x: 0.68, y: 0.46, zoom: 1 },
+  },
 } as const;
 
 /** Faixa de clientes (logos em `public/images/clientes/`). */
@@ -329,7 +336,6 @@ export const packaging: {
   image: {
     src: "/images/embalagem-inclusiva.webp",
     alt: "Frasco, pote e pincéis de maquiagem com relevos táteis e formatos que facilitam a pega",
-    focus: "50% 60%",
   },
 };
 
@@ -584,21 +590,25 @@ export const method = {
   ],
 } as const;
 
+/** Evento da agenda (card do carrossel em "A MIRA em movimento"). */
+export interface EventItem {
+  name: string;
+  description: string;
+  /** Rótulo curto do tipo de participação. */
+  kind: string;
+  year?: string;
+  links?: ExternalHref[];
+  image: ImageAsset;
+  /** Foto de detalhe sobreposta à principal: círculo ou faixa (recorte largo). */
+  inset?: { image: ImageAsset; shape: "circle" | "strip" };
+}
+
 /** A MIRA em movimento (agenda). */
 export const events: {
   eyebrow: string;
   title: RichText;
   intro: string;
-  /** Foto principal (retângulo) e de detalhe (arco). */
-  photos: { main: ImageAsset; detail: ImageAsset };
-  items: {
-    name: string;
-    description: string;
-    /** Rótulo curto do tipo de participação. */
-    kind: string;
-    year?: string;
-    links?: ExternalHref[];
-  }[];
+  items: EventItem[];
 } = {
   eyebrow: "A MIRA em movimento",
   title: [
@@ -607,18 +617,6 @@ export const events: {
   ],
   intro:
     "Participamos de eventos, debates e iniciativas que conectam pesquisa, mercado, inovação e inclusão.",
-  photos: {
-    main: {
-      src: "/images/eventos/congresso-cosmetologia.webp",
-      alt: "Jéssica Cosa palestra no palco do Congresso Brasileiro de Cosmetologia para uma plateia com fones de ouvido",
-      focus: "64% 50%",
-    },
-    detail: {
-      src: "/images/eventos/premio-abre.webp",
-      alt: "Jéssica Cosa segura o troféu ao lado dos jurados na cerimônia do Prêmio ABRE 2026",
-      focus: "88% 45%",
-    },
-  },
   items: [
     {
       name: "Emballa Mundi",
@@ -631,6 +629,11 @@ export const events: {
           href: "https://www.emballamundi.com.br/",
         },
       ],
+      image: {
+        src: "/images/eventos/emballa-mundi.webp",
+        alt: "Painel sobre consumidores, acessibilidade e inclusão no palco do Emballa Mundi",
+        focus: "42% 50%",
+      },
     },
     {
       name: "Prêmio ABRE 2026",
@@ -644,6 +647,19 @@ export const events: {
           href: "https://www.abre.org.br/galeria_inovacao/premio_abre_vencedores_2026_galeria.php",
         },
       ],
+      image: {
+        src: "/images/eventos/premio-abre.webp",
+        alt: "Jéssica Cosa e outros participantes seguram troféus na cerimônia do Prêmio ABRE 2026",
+        focus: "50% 45%",
+      },
+      inset: {
+        shape: "circle",
+        image: {
+          src: "/images/eventos/premio-abre-jurados.webp",
+          alt: "Jurados avaliam embalagens em volta de uma mesa",
+          focus: "45% 50%",
+        },
+      },
     },
     {
       name: "Empapel",
@@ -654,6 +670,11 @@ export const events: {
         { label: "Episódio no YouTube", href: "https://lnkd.in/dHizJinE" },
         { label: "Episódio no Spotify", href: "https://mla.bs/e62e25ebac" },
       ],
+      image: {
+        src: "/images/eventos/empapel-podcast.webp",
+        alt: "Monitor da gravação do podcast Embalagem Consciente mostra Jéssica Cosa em diferentes câmeras",
+        focus: "50% 40%",
+      },
     },
     {
       name: "E-book UFPR · Publicidade, Consumo e Cultura Pop",
@@ -666,6 +687,18 @@ export const events: {
           href: "https://sinapsense.ufpr.br/artigos/",
         },
       ],
+      image: {
+        src: "/images/eventos/ebook-ufpr-capa.webp",
+        alt: "Capa do e-book “Publicidade, Consumo e Cultura Pop”",
+        focus: "50% 40%",
+      },
+      inset: {
+        shape: "strip",
+        image: {
+          src: "/images/eventos/ebook-ufpr-capitulo.webp",
+          alt: "Abertura do capítulo 14, de Jéssica Aparecida Cosa e Letícia Salem Herrmann Lima",
+        },
+      },
     },
     {
       name: "Formação em Pesquisa Inclusiva · ABEP",
@@ -678,6 +711,11 @@ export const events: {
           href: "https://abep.org/cursos-online-interna/?id=15",
         },
       ],
+      image: {
+        src: "/images/eventos/formacao-abep.webp",
+        alt: "Divulgação da Formação em Pesquisa Inclusiva da ABEP, com a professora Jéssica Cosa",
+        focus: "50% 50%",
+      },
     },
     {
       name: "CHAVE Podcast · Uninter",
@@ -690,6 +728,31 @@ export const events: {
           href: "https://www.youtube.com/watch?v=xtkXATwYrN8&t=954s",
         },
       ],
+      image: {
+        src: "/images/eventos/chave-podcast.webp",
+        alt: "Jéssica Cosa e convidadas na bancada do CHAVE Podcast, da Uninter",
+        focus: "22% 50%",
+      },
+    },
+    {
+      // Fotos vindas da pasta do Drive; texto a confirmar com a MIRA.
+      name: "Congresso Brasileiro de Cosmetologia",
+      description:
+        "Palestra no 37º Congresso Brasileiro de Cosmetologia sobre diversidade, representatividade e inclusão na beleza.",
+      kind: "Palestra",
+      image: {
+        src: "/images/eventos/congresso-palestra.webp",
+        alt: "Jéssica Cosa palestra no palco do 37º Congresso Brasileiro de Cosmetologia",
+        focus: "60% 55%",
+      },
+      inset: {
+        shape: "circle",
+        image: {
+          src: "/images/eventos/congresso-cosmetologia.webp",
+          alt: "Plateia com fones de ouvido acompanha a palestra",
+          focus: "64% 45%",
+        },
+      },
     },
   ],
 };
@@ -728,12 +791,12 @@ export const partners: {
   networkTitle: "Rede de parceiros",
   // Preencher `href` (site ou perfil) para o nome virar link.
   items: [
-    { org: "As Negas de Zinguidum" },
-    { name: "Andrea Greca", org: "Berfim" },
+    { org: "As Negas do Ziriguidum" },
+    { name: "Andréa Greca", org: "Berlim" },
     { name: "Amanda Brandão", org: "The Glass Room" },
-    { name: "Beatriz Santa Rita", org: "Diversos Brasileiros" },
-    { name: "Cassiane Albuquerque", org: "Canal_a" },
-    { name: "Tici Weber", org: "Pesquisa de Consumo" },
+    { name: "Beatriz Santa Rita", org: "Diverse" },
+    { name: "Cassiano Albuquerque", org: "Cassi.ai" },
+    { name: "Tizi Weber" },
     { name: "Janaina Bernardino", org: "Siloé Consultoria" },
     { name: "Luanny Faustino", org: "La Mira Coletiva" },
   ],

@@ -10,7 +10,9 @@ interface ExternalLinkProps {
 
 /**
  * Link para fora do site: abre em nova aba, avisa leitores de tela e marca o
- * destino com a seta ↗. Cor e tipografia vêm de `className`.
+ * destino com a seta ↗. Cor e tipografia vêm de `className`. `relative`
+ * prende o aviso `sr-only` (absoluto) ao link — sem isso, dentro de um trilho
+ * com rolagem horizontal ele escapa do corte e estica a página.
  */
 export function ExternalLink({ href, children, className }: ExternalLinkProps) {
   return (
@@ -19,7 +21,7 @@ export function ExternalLink({ href, children, className }: ExternalLinkProps) {
       target="_blank"
       rel="noopener noreferrer"
       className={cn(
-        "inline-flex items-center gap-1 underline decoration-1 underline-offset-4 transition-colors",
+        "relative inline-flex items-center gap-1 underline decoration-1 underline-offset-4 transition-colors",
         className,
       )}
     >

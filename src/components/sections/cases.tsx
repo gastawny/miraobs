@@ -1,9 +1,10 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
+import { flushSync } from "react-dom";
 import { SectionWrapper } from "@/components/layout/section-wrapper";
-import { IconExternal } from "@/components/ui/icons";
+import { IconChevronDown, IconExternal } from "@/components/ui/icons";
 import { Photo } from "@/components/ui/photo";
 import {
   EASE_OUT,
@@ -16,8 +17,16 @@ import { type CaseStudy, cases, sectionsById } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 
 const TITLE_ID = "cases-titulo";
+/** Painel lateral (desktop). */
+const DETAIL_ID = "cases-detalhe";
+/** A partir daqui o detalhe fica ao lado da lista (`lg`). */
+const DESKTOP_QUERY = "(min-width: 1024px)";
+/** Altura da navbar sticky: acima disso o item ficou escondido. */
+const NAV_OFFSET = 88;
 
 const pad = (n: number) => String(n).padStart(2, "0");
+const itemId = (index: number) => `case-${index + 1}`;
+const panelId = (index: number) => `case-${index + 1}-detalhe`;
 
 /** Campos de detalhe — só os preenchidos em `site-config.ts` aparecem. */
 const detailFields: { key: keyof CaseStudy; label: string }[] = [
@@ -26,13 +35,105 @@ const detailFields: { key: keyof CaseStudy; label: string }[] = [
   { key: "contribution", label: "A contribuição" },
 ];
 
-export function Cases() {
-  const [active, setActive] = useState(0);
-  const selected = cases.items[active];
+/**
+ * Conteúdo de um case. `compact` (acordeão no mobile) omite rótulo e título,
+ * que já estão no botão logo acima.
+ */
+function CaseDetail({
+  item,
+  index,
+  compact = false,
+}: {
+  item: CaseStudy;
+  index: number;
+  compact?: boolean;
+}) {
   const details = detailFields.flatMap(({ key, label }) => {
-    const value = selected[key];
+    const value = item[key];
     return typeof value === "string" && value ? [{ label, value }] : [];
   });
+
+  return (
+    <div className={cn("flex flex-col", compact ? "gap-4" : "gap-[22px]")}>
+      <Photo
+        image={item.image}
+        sizes={compact ? "92vw" : "(min-width: 1024px) 600px, 92vw"}
+        className="aspect-[3/2] w-full"
+      />
+      {!compact && (
+        <>
+          <p className="text-[13px] font-bold tracking-[0.06em] text-mira-purple">
+            CASE {pad(index + 1)} · {item.tag}
+          </p>
+          <h3 className="font-display text-[clamp(24px,2.4vw,32px)] leading-[1.2] font-semibold">
+            {item.title}
+          </h3>
+        </>
+      )}
+      <p
+        className={cn(
+          "leading-[1.65] text-mira-muted",
+          compact ? "text-[15px]" : "text-base",
+        )}
+      >
+        {item.summary}
+      </p>
+      {details.length > 0 && (
+        <dl className="grid gap-4 border-t border-mira-line pt-[18px] sm:grid-cols-3">
+          {details.map((detail) => (
+            <div key={detail.label} className="flex flex-col gap-1">
+              <dt className="font-display text-base font-bold">
+                {detail.label}
+              </dt>
+              <dd className="text-sm leading-normal text-mira-muted">
+                {detail.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {item.link && (
+        <div>
+          <a
+            href={item.link.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="relative inline-flex min-h-12 items-center gap-2 bg-mira-purple px-[22px] font-display text-[15px] font-semibold text-mira-white transition-colors hover:bg-mira-purple-dark"
+          >
+            {item.link.label}
+            <span className="sr-only"> (abre em nova aba)</span>
+            <IconExternal className="size-4" />
+          </a>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Cases: no desktop, lista à esquerda e detalhe ao lado; no mobile, acordeão —
+ * o detalhe abre logo abaixo do item tocado (sempre um aberto).
+ */
+export function Cases() {
+  const [active, setActive] = useState(0);
+  const reduceMotion = useReducedMotion();
+  const selected = cases.items[active];
+
+  const select = (index: number) => {
+    if (index === active) return;
+    // Renderiza já (o painel anterior fecha) para medir a nova posição.
+    flushSync(() => setActive(index));
+    if (window.matchMedia(DESKTOP_QUERY).matches) return;
+    // No acordeão, fechar um case acima empurra o item tocado para cima,
+    // às vezes para fora da tela: traz o item de volta (sob a navbar).
+    const item = document.getElementById(itemId(index));
+    if (item && item.getBoundingClientRect().top < NAV_OFFSET) {
+      item.scrollIntoView({
+        behavior: reduceMotion ? "auto" : "smooth",
+        block: "start",
+      });
+    }
+  };
 
   return (
     <SectionWrapper
@@ -56,13 +157,20 @@ export function Cases() {
           {cases.items.map((item, index) => {
             const isActive = index === active;
             return (
-              <RevealItem as="li" key={item.title} variants={slideRight}>
+              <RevealItem
+                as="li"
+                key={item.title}
+                id={itemId(index)}
+                variants={slideRight}
+                className="border-b border-mira-line"
+              >
                 <button
                   type="button"
-                  aria-pressed={isActive}
-                  onClick={() => setActive(index)}
+                  aria-expanded={isActive}
+                  aria-controls={`${panelId(index)} ${DETAIL_ID}`}
+                  onClick={() => select(index)}
                   className={cn(
-                    "relative isolate grid min-h-[84px] w-full cursor-pointer grid-cols-[52px_minmax(0,1fr)] items-center gap-3 border-b border-mira-line p-4 text-left text-mira-ink transition-colors",
+                    "relative isolate grid min-h-[84px] w-full cursor-pointer grid-cols-[44px_minmax(0,1fr)_20px] items-center gap-3 p-4 text-left text-mira-ink transition-colors lg:grid-cols-[52px_minmax(0,1fr)]",
                     !isActive && "hover:bg-mira-mist/60",
                   )}
                 >
@@ -77,7 +185,7 @@ export function Cases() {
                   )}
                   <span
                     className={cn(
-                      "font-display text-[34px] leading-none",
+                      "font-display text-[30px] leading-none lg:text-[34px]",
                       isActive
                         ? "font-bold text-mira-purple"
                         : "font-light text-mira-purple-light",
@@ -103,14 +211,41 @@ export function Cases() {
                       {item.title}
                     </span>
                   </span>
+                  {/* Indica que o item abre (só no acordeão). */}
+                  <IconChevronDown
+                    className={cn(
+                      "size-5 text-mira-purple transition-transform duration-300 lg:hidden",
+                      isActive && "rotate-180",
+                    )}
+                  />
                 </button>
+
+                {/* Mobile: o case abre na sequência, colado ao item. Fecha na
+                    hora (sem animação de saída) para a posição do próximo
+                    item ser medida certo em `select`. */}
+                {isActive && (
+                  <motion.div
+                    id={panelId(index)}
+                    data-reveal=""
+                    initial={{ opacity: 0, y: -8 }}
+                    animate={{
+                      opacity: 1,
+                      y: 0,
+                      transition: { duration: 0.4, ease: EASE_OUT },
+                    }}
+                    className="border-l-[3px] border-mira-purple bg-mira-mist px-4 pt-1 pb-6 lg:hidden"
+                  >
+                    <CaseDetail item={item} index={index} compact />
+                  </motion.div>
+                )}
               </RevealItem>
             );
           })}
         </Stagger>
 
-        <RevealItem>
-          <article aria-live="polite">
+        {/* Desktop: detalhe ao lado da lista. */}
+        <RevealItem className="hidden lg:block">
+          <article id={DETAIL_ID} aria-live="polite">
             {/* Troca suave: o case anterior sai antes do próximo entrar. */}
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
@@ -122,50 +257,8 @@ export function Cases() {
                   transition: { duration: 0.45, ease: EASE_OUT },
                 }}
                 exit={{ opacity: 0, y: -8, transition: { duration: 0.2 } }}
-                className="flex flex-col gap-[22px]"
               >
-                <Photo
-                  image={selected.image}
-                  sizes="(min-width: 1024px) 600px, 92vw"
-                  className="aspect-[3/2] w-full"
-                />
-                <p className="text-[13px] font-bold tracking-[0.06em] text-mira-purple">
-                  CASE {pad(active + 1)} · {selected.tag}
-                </p>
-                <h3 className="font-display text-[clamp(24px,2.4vw,32px)] leading-[1.2] font-semibold">
-                  {selected.title}
-                </h3>
-                <p className="text-base leading-[1.65] text-mira-muted">
-                  {selected.summary}
-                </p>
-                {details.length > 0 && (
-                  <dl className="grid gap-4 border-t border-mira-line pt-[18px] sm:grid-cols-3">
-                    {details.map((detail) => (
-                      <div key={detail.label} className="flex flex-col gap-1">
-                        <dt className="font-display text-base font-bold">
-                          {detail.label}
-                        </dt>
-                        <dd className="text-sm leading-normal text-mira-muted">
-                          {detail.value}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                )}
-                {selected.link && (
-                  <div>
-                    <a
-                      href={selected.link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-12 items-center gap-2 bg-mira-purple px-[22px] font-display text-[15px] font-semibold text-mira-white transition-colors hover:bg-mira-purple-dark"
-                    >
-                      {selected.link.label}
-                      <span className="sr-only"> (abre em nova aba)</span>
-                      <IconExternal className="size-4" />
-                    </a>
-                  </div>
-                )}
+                <CaseDetail item={selected} index={active} />
               </motion.div>
             </AnimatePresence>
           </article>

@@ -23,25 +23,13 @@ export function Experiencia() {
       className="grid items-center gap-x-20 gap-y-12 lg:grid-cols-2"
     >
       <div className="relative w-full max-w-[480px] justify-self-center">
-        {/* Retrato em arco revela de baixo para cima; o "12+" conta. */}
+        {/* Retrato em arco revela de baixo para cima. */}
         <RevealItem variants={clipUp}>
           <Photo
             image={experience.portrait}
             sizes="(min-width: 1024px) 480px, 90vw"
             className="aspect-[1/1.15] rounded-t-full"
           />
-        </RevealItem>
-        <RevealItem
-          as="p"
-          variants={scaleIn}
-          className="absolute top-[12%] -right-2 flex origin-right flex-col items-end text-mira-purple max-sm:right-0"
-        >
-          <span className="bg-mira-mist px-1.5 font-display text-[clamp(72px,9vw,128px)] leading-[0.85] font-bold">
-            <CountUp value={experience.years} />
-          </span>
-          <span className="bg-mira-mist p-1.5 font-display text-[15px] font-semibold">
-            {experience.yearsLabel}
-          </span>
         </RevealItem>
       </div>
 
@@ -54,6 +42,19 @@ export function Experiencia() {
             size="md"
             tinted={false}
           />
+        </RevealItem>
+        {/* Destaque numérico (estilo dos números do hero); o "12+" conta. */}
+        <RevealItem
+          as="p"
+          variants={scaleIn}
+          className="flex origin-left items-center gap-4 text-mira-purple"
+        >
+          <span className="font-display text-[clamp(56px,6vw,84px)] leading-[0.85] font-bold">
+            <CountUp value={experience.years} />
+          </span>
+          <span className="max-w-[7.5rem] font-display text-lg leading-[1.2] font-semibold">
+            {experience.yearsLabel}
+          </span>
         </RevealItem>
         <RevealItem
           as="p"

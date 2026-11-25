@@ -63,6 +63,15 @@ export function IconArrowRight({ className }: IconProps) {
   );
 }
 
+/** Item expansível (acordeão): aponta para baixo; girar 180° quando aberto. */
+export function IconChevronDown({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="M6 9l6 6 6-6" />
+    </StrokeIcon>
+  );
+}
+
 /** Link externo (abre em nova aba). */
 export function IconExternal({ className }: IconProps) {
   return (

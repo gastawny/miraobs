@@ -3,6 +3,7 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { Photo } from "@/components/ui/photo";
 import { clipUp, growX, RevealItem, Stagger } from "@/components/ui/reveal";
 import { Eyebrow, SectionTitle } from "@/components/ui/section-heading";
+import { Triangle } from "@/components/ui/triangle";
 import { packaging, sectionsById } from "@/lib/site-config";
 
 const TITLE_ID = "embalagens-titulo";
@@ -14,14 +15,21 @@ export function Embalagens() {
       labelledBy={TITLE_ID}
       className="grid items-center gap-x-20 gap-y-12 lg:grid-cols-2"
     >
-      {/* O triângulo "sobe" sobre a linha de base. */}
-      <div className="relative aspect-[1/0.9] w-full max-w-[520px] justify-self-center">
-        <RevealItem variants={clipUp} className="absolute inset-0">
+      {/* Foto inteira (3:2) apoiada na linha de base, como numa prateleira;
+          o triângulo da marca "sobe" no canto, sobre o fundo liso da foto. */}
+      <div className="relative w-full max-w-[560px] justify-self-center">
+        <RevealItem variants={clipUp}>
           <Photo
             image={packaging.image}
-            sizes="(min-width: 1024px) 520px, 90vw"
-            className="size-full [clip-path:polygon(50%_0,100%_100%,0_100%)]"
+            sizes="(min-width: 1024px) 560px, 90vw"
+            className="aspect-[3/2] rounded-tl-[clamp(64px,10vw,140px)]"
           />
+        </RevealItem>
+        <RevealItem
+          as="span"
+          className="absolute right-6 -bottom-4 flex md:right-8"
+        >
+          <Triangle className="h-11 w-8 text-mira-purple md:h-[72px] md:w-[52px]" />
         </RevealItem>
         <RevealItem
           as="span"

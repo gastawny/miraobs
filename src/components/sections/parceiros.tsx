@@ -3,15 +3,14 @@
 import { AnimatePresence, motion, type Variants } from "motion/react";
 import { type ReactNode, useState } from "react";
 import { SectionWrapper } from "@/components/layout/section-wrapper";
+import { ExternalLink } from "@/components/ui/external-link";
 import { IconArrowLeft, IconArrowRight } from "@/components/ui/icons";
-import { PlaceholderImage } from "@/components/ui/placeholder-image";
-import { EASE_OUT, RevealItem } from "@/components/ui/reveal";
+import { EASE_OUT, RevealItem, Stagger } from "@/components/ui/reveal";
 import { SectionHeader } from "@/components/ui/section-heading";
 import { partners, sectionsById } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 
 const TITLE_ID = "parceiros-titulo";
-const PARTNERS_VISIBLE = 4;
 const TESTIMONIALS_VISIBLE = 2;
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -116,16 +115,9 @@ function CarouselArrows({
 }
 
 export function Parceiros() {
-  const partnerCarousel = useCarousel(partners.items.length);
   const testimonialCarousel = useCarousel(partners.testimonials.length);
-  const hasPartnerNav = partners.items.length > PARTNERS_VISIBLE;
   const hasTestimonialNav = partners.testimonials.length > TESTIMONIALS_VISIBLE;
 
-  const visiblePartners = windowOf(
-    partners.items,
-    partnerCarousel.index,
-    PARTNERS_VISIBLE,
-  );
   const visibleTestimonials = windowOf(
     partners.testimonials,
     testimonialCarousel.index,
@@ -145,70 +137,50 @@ export function Parceiros() {
         intro={partners.intro}
       />
 
-      <RevealItem>
-        <section
-          aria-roledescription="carrossel"
-          aria-label={partners.networkTitle}
-          className="flex flex-col gap-5"
+      <section aria-labelledby="parceiros-rede" className="flex flex-col gap-5">
+        <RevealItem
+          as="h3"
+          id="parceiros-rede"
+          className="font-display text-[22px] font-semibold"
         >
-          <div className="flex items-center justify-between gap-4">
-            <h3 className="font-display text-[22px] font-semibold">
-              {partners.networkTitle}
-            </h3>
-            {hasPartnerNav && (
-              <CarouselArrows
-                onPrev={partnerCarousel.prev}
-                onNext={partnerCarousel.next}
-                prevLabel="Parceiro anterior"
-                nextLabel="Próximo parceiro"
-              />
-            )}
-          </div>
-          <div
-            aria-live="polite"
-            className="relative grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-6"
-          >
-            <AnimatePresence
-              mode="popLayout"
-              initial={false}
-              custom={partnerCarousel.direction}
-            >
-              {visiblePartners.map((partner) => {
-                const title = partner.name ?? partner.org ?? "";
-                const org = partner.name ? partner.org : undefined;
-                return (
-                  <motion.article
-                    key={title}
-                    custom={partnerCarousel.direction}
-                    {...slideProps}
-                    className="flex flex-col gap-4"
-                  >
-                    <PlaceholderImage
-                      label={`Espaço para foto de ${title}`}
-                      className="aspect-square w-[76%] rounded-full"
-                    />
-                    <div className="flex flex-col gap-1 border-l-2 border-mira-purple pl-3.5">
-                      <h4 className="font-display text-xl leading-[1.2] font-semibold">
-                        {title}
-                      </h4>
-                      {org && (
-                        <p className="text-[13px] font-bold text-mira-purple">
-                          {org}
-                        </p>
-                      )}
-                      {partner.role && (
-                        <p className="mt-0.5 text-sm leading-normal text-mira-muted">
-                          {partner.role}
-                        </p>
-                      )}
-                    </div>
-                  </motion.article>
-                );
-              })}
-            </AnimatePresence>
-          </div>
-        </section>
-      </RevealItem>
+          {partners.networkTitle}
+        </RevealItem>
+        <Stagger
+          as="ul"
+          stagger={0.06}
+          className="grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-4"
+        >
+          {partners.items.map((partner) => {
+            const title = partner.name ?? partner.org ?? "";
+            const org = partner.name ? partner.org : undefined;
+            return (
+              <RevealItem
+                as="li"
+                key={title}
+                className="flex flex-col gap-1 border-l-2 border-mira-purple py-1 pl-3.5"
+              >
+                <span className="font-display text-xl leading-[1.2] font-semibold">
+                  {partner.href ? (
+                    <ExternalLink
+                      href={partner.href}
+                      className="decoration-mira-lilac hover:text-mira-purple"
+                    >
+                      {title}
+                    </ExternalLink>
+                  ) : (
+                    title
+                  )}
+                </span>
+                {org && (
+                  <span className="text-[13px] font-bold text-mira-purple">
+                    {org}
+                  </span>
+                )}
+              </RevealItem>
+            );
+          })}
+        </Stagger>
+      </section>
 
       {partners.testimonials.length > 0 && (
         <section
@@ -217,7 +189,7 @@ export function Parceiros() {
           aria-label={partners.testimonialsTitle}
           className="grid border-t-2 border-mira-ink lg:grid-cols-3"
         >
-          <div className="flex flex-col justify-between gap-6 py-7 pr-8">
+          <div className="flex flex-col gap-6 py-7 pr-8 lg:sticky lg:top-24 lg:self-start">
             <h3 className="font-display text-[22px] font-semibold">
               {partners.testimonialsTitle}
             </h3>
@@ -252,21 +224,23 @@ export function Parceiros() {
                   {...slideProps}
                   className="flex flex-col justify-between gap-[22px] border-l border-mira-line p-7"
                 >
-                  <blockquote className="font-display text-[22px] leading-[1.4] font-light">
-                    “{testimonial.quote}”
+                  <blockquote className="flex flex-col gap-3 text-base leading-relaxed">
+                    <span
+                      aria-hidden="true"
+                      className="font-display text-[56px] leading-[0.6] font-bold text-mira-purple"
+                    >
+                      “
+                    </span>
+                    {testimonial.quote.map((paragraph) => (
+                      <p key={paragraph}>{paragraph}</p>
+                    ))}
                   </blockquote>
-                  <figcaption className="flex items-center gap-3">
-                    <PlaceholderImage
-                      label={`Espaço para foto de ${testimonial.name}`}
-                      className="size-11 shrink-0 rounded-full"
-                    />
-                    <span className="flex flex-col gap-0.5">
-                      <span className="text-sm font-bold">
-                        {testimonial.name}
-                      </span>
-                      <span className="text-[13px] text-mira-muted">
-                        {testimonial.role}
-                      </span>
+                  <figcaption className="flex flex-col gap-0.5 border-t border-mira-line pt-4">
+                    <span className="text-sm font-bold">
+                      {testimonial.name}
+                    </span>
+                    <span className="text-[13px] text-mira-muted">
+                      {testimonial.role}
                     </span>
                   </figcaption>
                 </motion.figure>

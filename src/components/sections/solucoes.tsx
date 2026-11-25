@@ -4,7 +4,7 @@ import { motion, type Variants } from "motion/react";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { SectionWrapper } from "@/components/layout/section-wrapper";
-import { PlaceholderImage } from "@/components/ui/placeholder-image";
+import { Photo } from "@/components/ui/photo";
 import { EASE_OUT, RevealItem } from "@/components/ui/reveal";
 import { SectionHeader } from "@/components/ui/section-heading";
 import { Triangle } from "@/components/ui/triangle";
@@ -128,11 +128,10 @@ export function Solucoes() {
                     variants={panelPhoto}
                     className="flex w-full justify-center"
                   >
-                    <PlaceholderImage
-                      tone="dark"
-                      label={`Espaço para foto da frente ${item.label}`}
-                      caption={`Foto · ${item.label}`}
-                      className="aspect-square w-full max-w-[360px] items-center justify-center rounded-full"
+                    <Photo
+                      image={item.image}
+                      sizes="(min-width: 1024px) 360px, 80vw"
+                      className="aspect-square w-full max-w-[360px] rounded-full"
                     />
                   </motion.div>
                 </section>

@@ -16,8 +16,8 @@ export const colors = {
   mist: "#f5f1fa",
   line: "#ddd3ea",
   white: "#fefefe",
-  ink: "#231f2b",
-  muted: "#4f4958",
+  ink: "#3a3740",
+  muted: "#5a5563",
   subtle: "#6f6878",
 } as const;
 

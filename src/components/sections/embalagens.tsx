@@ -1,6 +1,6 @@
 import { SectionWrapper } from "@/components/layout/section-wrapper";
 import { ButtonLink } from "@/components/ui/button-link";
-import { PlaceholderImage } from "@/components/ui/placeholder-image";
+import { Photo } from "@/components/ui/photo";
 import { clipUp, growX, RevealItem, Stagger } from "@/components/ui/reveal";
 import { Eyebrow, SectionTitle } from "@/components/ui/section-heading";
 import { packaging, sectionsById } from "@/lib/site-config";
@@ -17,10 +17,10 @@ export function Embalagens() {
       {/* O triângulo "sobe" sobre a linha de base. */}
       <div className="relative aspect-[1/0.9] w-full max-w-[520px] justify-self-center">
         <RevealItem variants={clipUp} className="absolute inset-0">
-          <PlaceholderImage
-            label="Espaço para foto de embalagens"
-            caption="Foto · embalagens"
-            className="size-full items-end justify-center pb-6 [clip-path:polygon(50%_0,100%_100%,0_100%)]"
+          <Photo
+            image={packaging.image}
+            sizes="(min-width: 1024px) 520px, 90vw"
+            className="size-full [clip-path:polygon(50%_0,100%_100%,0_100%)]"
           />
         </RevealItem>
         <RevealItem

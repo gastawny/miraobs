@@ -24,17 +24,20 @@ inspirados em `../portfolio-site`.
 - `src/components/providers.tsx` — `MotionConfig reducedMotion="user"` (respeita
   "reduzir movimento" do SO)
 - `src/components/layout/` — `navbar` (sticky branca; hambúrguer + drawer no
-  mobile), `footer` (colunas `/#id` + links legais), `section-wrapper`,
-  `legal-page`
-- `src/components/sections/` — um arquivo por seção da home, na ordem: `hero`,
-  `clientes` (marquee com botão pausar), `quem-somos`, `solucoes` (colunas que
+  mobile), `footer` (colunas `/#id` + links legais), `section-wrapper` (prop
+  `backdrop` para camadas full-bleed atrás do conteúdo), `legal-page`
+- `src/components/sections/` — um arquivo por seção da home, na ordem: `hero`
+  (banner full-bleed: foto + véu roxo + visor sobre a íris), `clientes`
+  (marquee de logos com botão pausar), `quem-somos`, `solucoes` (colunas que
   expandem), `embalagens`, `quando-nos-chamar`, `cases` (visualizador),
-  `experiencia`, `metodo`, `movimento`, `parceiros` (carrosséis de parceiros e
-  depoimentos), `contato` (`"use client"` — form não-controlado via
+  `experiencia`, `metodo`, `movimento` (agenda com links externos),
+  `parceiros` (lista de parceiros + carrossel de depoimentos), `contato` (`"use client"` — form não-controlado via
   `useActionState` + server action; funciona sem JS)
 - `src/components/ui/` — primitivos: `section-heading` (`Eyebrow`,
-  `SectionTitle`, `SectionHeader`), `rich-text`, `button-link`, `triangle`,
-  `placeholder-image`, `logo`, `icons.tsx` (ícones SVG inline) e animação:
+  `SectionTitle`, `SectionHeader`), `rich-text`, `button-link`,
+  `external-link` (nova aba + aviso p/ leitor de tela + ↗), `triangle`,
+  `photo` (`next/image` com `fill` num quadro), `logo`, `icons.tsx` (ícones
+  SVG inline) e animação:
   `reveal` (`RevealItem`, `Stagger` + variants `fadeUp`, `slideRight`,
   `scaleIn`, `growX`, `clipUp`, `clipRight`), `count-up`, `scroll-words`
 - `src/lib/` — `utils.ts` (`cn`), `rich-text.ts` (tipo `RichText` + texto
@@ -56,10 +59,16 @@ inspirados em `../portfolio-site`.
     `logo.ts`) — todo email feito com `emailLayout` precisa de
     `attachments: [logoAttachment]`
 
-As imagens do design são **placeholders** hachurados (`PlaceholderImage`);
-soltar os arquivos reais em `public/` e trocar por `<Image>`. Toda a copy fica
-em `site-config.ts`. Campos opcionais vazios lá (detalhes dos cases, link do
-e-book, ano dos eventos, nome/função de parceiros, depoimentos) **não
+Fotos ficam em `public/images/` como **WebP otimizado** com nome kebab-case
+(converter com `sips` → `cwebp -q 80 -metadata none`, lado maior ≤ 1600 px;
+≤ 2400 px no hero; HEIC precisa ser convertido). No config cada foto é um
+`ImageAsset` (`src`, `alt` descritivo, `focus` = `object-position` do recorte)
+e é renderizada por `<Photo>` — o quadro (classes) define forma/proporção.
+Logos de clientes ficam em `public/images/clientes/` (caixa de tamanho fixo +
+`object-contain`). Atenção: o macOS não diferencia maiúsculas no nome de
+arquivo — renomear só a caixa (`Foo.png` → `foo.png`) com `--out` + `rm`
+apaga o arquivo. Toda a copy fica em `site-config.ts`. Campos opcionais vazios lá (detalhes dos cases, link do
+e-book, ano/links dos eventos, nome/org/link de parceiros, depoimentos) **não
 renderizam**: preencher no config faz o conteúdo aparecer.
 
 ## Convenções
@@ -83,7 +92,12 @@ renderizam**: preencher no config faz o conteúdo aparecer.
   `RevealItem`. Blocos sem `RevealItem` aparecem direto.
 - Listas longas ou blocos altos usam `<Stagger>` (gatilho próprio), para não
   animarem fora da tela. Hero usa `Stagger trigger="mount"`.
-- Assinaturas: hero "visor focando" (cantoneiras/mira), `ScrollWords` em Quem
+- Assinaturas: hero "visor focando" (foto assenta de 1.08→1 sem opacidade,
+  para não atrasar o LCP; cantoneiras/mira fecham sobre a pupila; só ≥ xl).
+  A foto do hero não usa `object-cover`: é escalada/deslocada (container query
+  units) para que `hero.pupil` (ponto na imagem) caia em `hero.target` (ponto
+  no hero), onde o visor é desenhado — trocar a foto exige medir a pupila de
+  novo. `ScrollWords` em Quem
   somos, círculos convergindo no Método, `CountUp` nos números, layout
   animation nas colunas de Soluções, `layoutId` no destaque dos Cases,
   `AnimatePresence` nos Cases/carrosséis/status do form, barra de progresso
@@ -112,8 +126,10 @@ renderizam**: preencher no config faz o conteúdo aparecer.
   validação são ligados aos campos por `aria-describedby`/`aria-invalid`, e o
   resultado do envio é anunciado por um `<output>` (role=status implícito).
 - Manter contraste AA (evitar `text-mira-white/40` para texto).
-- Ao trocar placeholders por `<img>` reais: `alt` descritivo e imagens com
-  representatividade/diversidade.
+- Imagens: `alt` descritivo no config e imagens com
+  representatividade/diversidade. Links externos via `ExternalLink` (ou com o
+  mesmo padrão: `target="_blank"`, `rel="noopener noreferrer"`, "(abre em nova
+  aba)" em `sr-only`).
 
 ## Design tokens (globals.css)
 
@@ -121,7 +137,8 @@ renderizam**: preencher no config faz o conteúdo aparecer.
   (#8c76b8)
 - Claros: `mira-white` (#fefefe), `mira-mist` (#f5f1fa, fundo alternado),
   `mira-lilac` (#d9cfea, acento/borda de input), `mira-line` (divisórias),
-  `mira-hatch` (base do placeholder)
-- Texto: `mira-ink` (#231f2b), `mira-muted` (secundário, AA), `mira-subtle`
+  `mira-hatch` (fundo das fotos enquanto carregam)
+- Texto em cinza escuro (não preto): `mira-ink` (#3a3740), `mira-muted`
+  (#5a5563, secundário, AA), `mira-subtle`
 - Sobre roxo: `mira-on-purple` (texto), `mira-purple-rule` (divisórias)
-- Utilitários: `hatch`, `hatch-dark`, `animate-marquee`
+- Utilitários: `animate-marquee`

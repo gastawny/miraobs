@@ -8,19 +8,20 @@
   /* Acento claro (bordas de input, detalhes) e fundo das seções alternadas. */
   --color-mira-lilac: #d9cfea;
   --color-mira-mist: #f5f1fa;
-  /* Divisórias sobre fundo claro e base dos placeholders de imagem. */
+  /* Divisórias sobre fundo claro e fundo das fotos enquanto carregam. */
   --color-mira-line: #ddd3ea;
   --color-mira-hatch: #e9e2f3;
   --color-mira-white: #fefefe;
-  /* Texto: principal, secundário (AA sobre branco e mist) e terciário. */
-  --color-mira-ink: #231f2b;
-  --color-mira-muted: #4f4958;
+  /* Texto (cinza escuro, não preto): principal, secundário (AA sobre branco e
+     mist) e terciário. */
+  --color-mira-ink: #3a3740;
+  --color-mira-muted: #5a5563;
   --color-mira-subtle: #6f6878;
   /* Sobre fundo roxo: texto secundário e divisórias. */
   --color-mira-on-purple: #e8e1f2;
   --color-mira-purple-rule: #7a68a2;
 
-  --animate-marquee: marquee 38s linear infinite;
+  --animate-marquee: marquee 60s linear infinite;
 
   @keyframes marquee {
     from {
@@ -35,30 +36,6 @@
 @theme inline {
   --font-display: var(--font-josefin);
   --font-sans: var(--font-quicksand);
-}
-
-/* Placeholder de imagem hachurado (fundo claro / fundo roxo). Trocar pelo
-   <Image> real quando as fotos chegarem — ver PlaceholderImage. */
-@utility hatch {
-  background-color: var(--color-mira-hatch);
-  background-image: repeating-linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--color-mira-purple) 9%, transparent) 0 1px,
-    transparent 1px 11px
-  );
-}
-
-@utility hatch-dark {
-  background-color: color-mix(
-    in srgb,
-    var(--color-mira-purple) 85%,
-    var(--color-mira-white)
-  );
-  background-image: repeating-linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--color-mira-white) 10%, transparent) 0 1px,
-    transparent 1px 11px
-  );
 }
 
 :root {

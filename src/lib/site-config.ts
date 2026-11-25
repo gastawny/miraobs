@@ -9,6 +9,22 @@ export interface SectionDef {
   inNav: boolean;
 }
 
+/**
+ * Foto em `public/images/` (WebP otimizado). `alt` descritivo é obrigatório;
+ * `focus` é o `object-position` do recorte (ex.: "50% 30%" mantém rostos).
+ */
+export interface ImageAsset {
+  src: string;
+  alt: string;
+  focus?: string;
+}
+
+/** Link externo (eventos, parceiros). */
+export interface ExternalHref {
+  label: string;
+  href: string;
+}
+
 export const siteConfig = {
   brand: "MIRA_obs",
   /** Nome completo usado em title/OG/JSON-LD. */
@@ -50,8 +66,8 @@ export const siteConfig = {
  * na navbar. Cada seção lê o próprio registro via `sectionsById`.
  */
 export const sections = [
-  { id: "topo", label: "Início", theme: "light", inNav: false },
-  { id: "clientes", label: "Clientes", theme: "purple", inNav: false },
+  { id: "topo", label: "Início", theme: "purple", inNav: false },
+  { id: "clientes", label: "Clientes", theme: "light", inNav: false },
   { id: "quem-somos", label: "Quem somos", theme: "light", inNav: false },
   { id: "solucoes", label: "Soluções", theme: "mist", inNav: true },
   { id: "embalagens", label: "Embalagens", theme: "light", inNav: true },
@@ -106,7 +122,7 @@ export const footerNav: {
  * Basta preencher aqui para o conteúdo aparecer no site.
  * -------------------------------------------------------------------------- */
 
-/** Hero. */
+/** Hero (banner full-bleed). */
 export const hero = {
   eyebrow: "Pesquisa · Estratégia · Inclusão",
   titleLead: "Investigamos mercados.",
@@ -119,26 +135,51 @@ export const hero = {
     { value: "3", label: "frentes integradas" },
     { value: "M.I.R.A.", label: "metodologia proprietária", light: true },
   ],
-  badge: "Pesquisa inclusiva",
-  mainPhotoLabel: "Espaço para foto principal",
-  secondaryPhotoLabel: "Espaço para foto secundária",
+  image: {
+    src: "/images/hero/hero-olho.webp",
+    alt: "Close de um olho castanho em foco, atento ao que observa",
+    width: 1800,
+    height: 2400,
+  },
+  /**
+   * Centro da pupila NA IMAGEM (fração 0–1). Medido no canal vermelho: é a
+   * zona escura e lisa sob o reflexo da janela na córnea (à direita dela já
+   * aparecem as fibras da íris).
+   */
+  pupil: { x: 0.624, y: 0.379 },
+  /** Onde a pupila fica NO HERO (fração 0–1): a foto é escalada/deslocada
+   *  para isso e a mira do visor é desenhada nesse ponto. */
+  target: { x: 0.68, y: 0.46 },
 } as const;
 
-/** Faixa de clientes. */
-export const clients = {
+/** Faixa de clientes (logos em `public/images/clientes/`). */
+export const clients: {
+  title: string;
+  items: { name: string; logo: string }[];
+} = {
   title: "Marcas que confiam no nosso trabalho",
-  names: [
-    "Lubrizol",
-    "Beyoung",
-    "Caltime",
-    "Alga",
-    "Proprelette",
-    "Nexa",
-    "Sweety & Co",
-    "Greenpower",
-    "ABC",
+  items: [
+    { name: "Lubrizol", logo: "/images/clientes/lubrizol.png" },
+    { name: "Beyoung", logo: "/images/clientes/beyoung.png" },
+    { name: "Caltim Fertilizantes", logo: "/images/clientes/caltim.png" },
+    { name: "Ipsos", logo: "/images/clientes/ipsos.png" },
+    { name: "Sebrae", logo: "/images/clientes/sebrae.png" },
+    { name: "Alga", logo: "/images/clientes/alga.png" },
+    { name: "Proprelette", logo: "/images/clientes/proprelette.png" },
+    { name: "Nexa", logo: "/images/clientes/nexa.png" },
+    { name: "Sweety & Co", logo: "/images/clientes/sweety-co.png" },
+    { name: "Greenpower", logo: "/images/clientes/greenpower.jpeg" },
+    {
+      name: "ABC — Associação Brasileira de Cosmetologia",
+      logo: "/images/clientes/abc.png",
+    },
+    { name: "Liga Badu", logo: "/images/clientes/liga-badu.png" },
+    {
+      name: "Prefeitura Municipal de Rebouças",
+      logo: "/images/clientes/prefeitura-reboucas.png",
+    },
   ],
-} as const;
+};
 
 /** Quem somos. */
 export const about: {
@@ -181,6 +222,7 @@ export const solutions: {
     tagline: string;
     description: string;
     items: string[];
+    image: ImageAsset;
   }[];
 } = {
   eyebrow: "Nossas soluções",
@@ -201,6 +243,11 @@ export const solutions: {
         "Pesquisas de satisfação e NPS",
         "Desk Research e comunidades online",
       ],
+      image: {
+        src: "/images/servicos/pesquisa.webp",
+        alt: "Pesquisadora conduz uma entrevista com uma jovem sentada no sofá",
+        focus: "35% 50%",
+      },
     },
     {
       label: "Estratégia",
@@ -215,6 +262,11 @@ export const solutions: {
         "Avaliação de produtos e serviços",
         "Workshops estratégicos e cocriação",
       ],
+      image: {
+        src: "/images/servicos/estrategia.webp",
+        alt: "Equipe diversa, com uma pessoa em cadeira de rodas, discute ideias em volta de uma mesa de trabalho",
+        focus: "42% 55%",
+      },
     },
     {
       label: "Inclusão",
@@ -229,6 +281,11 @@ export const solutions: {
         "Palestras, treinamentos e capacitações",
         "Workshops sobre diversidade, consumo e inclusão",
       ],
+      image: {
+        src: "/images/servicos/inclusao.webp",
+        alt: "Pessoa com prótese de mão digita em um notebook",
+        focus: "70% 55%",
+      },
     },
   ],
 };
@@ -241,6 +298,7 @@ export const packaging: {
   body: string;
   items: { title: string; description: string }[];
   cta: { label: string; href: string };
+  image: ImageAsset;
 } = {
   eyebrow: "Nossa especialidade",
   title: ["Embalagens mais ", { strong: "inclusivas e acessíveis." }],
@@ -268,6 +326,11 @@ export const packaging: {
     },
   ],
   cta: { label: "Vamos avaliar seu projeto", href: "#contato" },
+  image: {
+    src: "/images/embalagem-inclusiva.webp",
+    alt: "Frasco, pote e pincéis de maquiagem com relevos táteis e formatos que facilitam a pega",
+    focus: "50% 60%",
+  },
 };
 
 /** Quando nos chamar (índice de verbos). */
@@ -284,7 +347,7 @@ export const useCases: {
     { strong: "A MIRA ajuda a encontrar respostas." },
   ],
   intro:
-    "Sete situações em que a pesquisa, a estratégia e a inclusão fazem diferença na decisão.",
+    "Exemplos de situações em que a pesquisa, a estratégia e a inclusão fazem diferença na decisão.",
   items: [
     {
       verb: "Conhecer",
@@ -336,6 +399,8 @@ export interface CaseStudy {
   tag: string;
   title: string;
   summary: string;
+  /** Imagem ilustrativa do case. */
+  image: ImageAsset;
   /** Contexto e questão de negócio que motivou o projeto. */
   challenge?: string;
   /** Metodologias, consultoria, atividades e responsabilidades da MIRA. */
@@ -343,20 +408,21 @@ export interface CaseStudy {
   /** Conhecimento produzido, recomendações e aplicações estratégicas. */
   contribution?: string;
   /** Link de saída (ex.: e-book). O botão só aparece se existir. */
-  link?: { label: string; href: string };
+  link?: ExternalHref;
 }
 
 /** Cases (visualizador). */
 export const cases: {
   eyebrow: string;
   title: RichText;
-  intro: string;
+  intro?: string;
   items: CaseStudy[];
 } = {
   eyebrow: "A MIRA na prática",
-  title: ["Da pergunta de negócio à ", { strong: "recomendação estratégica." }],
-  intro:
-    "Conheça alguns desafios que transformamos em projetos de pesquisa, consultoria e inclusão.",
+  title: [
+    "Conheça alguns desafios que ",
+    { strong: "transformamos em projetos." },
+  ],
   items: [
     {
       tag: "Estratégia | Consultoria",
@@ -364,26 +430,48 @@ export const cases: {
         "Apoiar uma marca de cosméticos na criação de uma linha para pele madura",
       summary:
         "Consultoria estratégica com abordagem 360°, integrando pesquisa com consumidoras, direcionamentos para testes de produto, interlocução com agência de branding, análise de embalagens e comunicação inclusiva.",
+      image: {
+        src: "/images/cases/case-01.webp",
+        alt: "Mulher de cabelos brancos segura um pincel de maquiagem diante do espelho",
+        focus: "55% 50%",
+      },
     },
     {
       tag: "Pesquisa quantitativa",
       title: "Avaliar a aceitação de um novo produto no mercado",
       summary:
         "Pesquisa quantitativa presencial no setor de higiene para hotelaria, investigando a percepção de consumidores sobre uma inovação antes de seu lançamento e apoiando decisões de posicionamento.",
+      image: {
+        src: "/images/cases/case-02.webp",
+        alt: "Pesquisadora da MIRA_obs, com camiseta e crachá da marca, aplica um questionário no tablet",
+        focus: "50% 38%",
+      },
     },
     {
       tag: "Inclusão | Capacitação",
       title: "Temas de diversidade e inclusão como estratégia de negócio",
       summary:
         "Desenvolvimento de palestras corporativas personalizadas sobre inclusão e acessibilidade, Outubro Rosa e a jornada das mulheres no mercado de trabalho.",
+      image: {
+        src: "/images/cases/case-03.webp",
+        alt: "Jéssica Cosa apresenta a palestra “Acessibilidade & Inclusão como estratégia de negócio”",
+        focus: "50% 45%",
+      },
     },
     {
       tag: "Inclusão | Embalagens",
       title: "Design universal e acessibilidade nas embalagens brasileiras",
       summary:
         "Contribuição técnica para a criação de um e-book da ABRE (Associação Brasileira de Embalagem), dedicado à inclusão e à acessibilidade no desenvolvimento de embalagens.",
-      // Preencher com a URL do e-book para exibir o botão:
-      // link: { label: "Acesse o e-book da ABRE", href: "https://…" },
+      image: {
+        src: "/images/cases/case-04.webp",
+        alt: "Capa do e-book “Design Universal nas Embalagens”, lançado pelos comitês da ABRE",
+        focus: "50% 50%",
+      },
+      link: {
+        label: "Acesse o e-book da ABRE",
+        href: "https://www.abre.org.br/design-universal-nas-embalagens/",
+      },
     },
     {
       tag: "Pesquisa qualitativa",
@@ -391,12 +479,22 @@ export const cases: {
         "Investigar a relação de mulheres acima de 45 anos com o mercado da moda",
       summary:
         "Pesquisa qualitativa sobre hábitos de consumo, representatividade e expectativas desse público em relação às marcas e à comunicação do setor de moda brasileiro.",
+      image: {
+        src: "/images/cases/case-05.webp",
+        alt: "Duas mulheres maduras conversam sentadas enquanto uma delas segura o celular",
+        focus: "50% 22%",
+      },
     },
     {
       tag: "Pesquisa de satisfação | NPS",
       title: "Avaliar a satisfação de clientes no setor do agronegócio",
       summary:
         "Pesquisa de satisfação e NPS para uma empresa de fertilizantes, investigando a experiência de clientes e revendedores e identificando oportunidades de melhoria no relacionamento comercial.",
+      image: {
+        src: "/images/cases/case-06.webp",
+        alt: "Card com o texto “Confiança e credibilidade” sobre o NPS no campo, com uma plantação ao fundo",
+        focus: "50% 52%",
+      },
     },
   ],
 };
@@ -408,10 +506,9 @@ export const experience: {
   bio: RichText;
   years: string;
   yearsLabel: string;
-  portraitLabel: string;
+  portrait: ImageAsset;
   highlightsTitle: string;
-  highlights: { project: string; org: string }[];
-  highlightsNote: string;
+  highlights: { title: string; description: string }[];
 } = {
   eyebrow: "Nossa experiência",
   title: [
@@ -425,18 +522,34 @@ export const experience: {
   ],
   years: "12+",
   yearsLabel: "anos de experiência",
-  portraitLabel: "Espaço para retrato de Jéssica Cosa",
-  highlightsTitle: "Experiências profissionais em destaque",
+  portrait: {
+    src: "/images/retrato-jessica.webp",
+    alt: "Retrato de Jéssica Cosa, fundadora da MIRA_obs, sentada à mesa de trabalho",
+    focus: "55% 30%",
+  },
+  highlightsTitle: "Destaques da trajetória",
   highlights: [
     {
-      project: "Acessórios Inclusivos de Beleza",
-      org: "Grupo Boticário e Mercur",
+      title: "Formação em Pesquisa Inclusiva",
+      description:
+        "Criou a primeira formação em Pesquisa Inclusiva do mercado brasileiro em parceria com a ABEP (Associação Brasileira das Empresas de Pesquisa).",
     },
-    { project: "Pincéis Acessíveis", org: "Grupo Boticário" },
-    { project: "Comunidade Beleza Livre", org: "Grupo Boticário e Ipsos" },
+    {
+      title: "Pesquisadora na UFPR",
+      description:
+        "É pesquisadora voluntária no Laboratório de Neurociência do Consumo da UFPR, SINAPSENSE, onde investiga o comportamento de consumo de diferentes grupos da população brasileira.",
+    },
+    {
+      title: "Comunidade Beleza Livre",
+      description:
+        "Desenvolveu com a Ipsos e o Grupo Boticário a primeira comunidade online de pesquisa com grupos minorizados do varejo brasileiro.",
+    },
+    {
+      title: "Inovação inclusiva premiada",
+      description:
+        "Atuou no desenvolvimento de pincéis acessíveis e acessórios inclusivos de beleza, projetos reconhecidos em premiações nacionais e internacionais de design e comunicação.",
+    },
   ],
-  highlightsNote:
-    "Projetos desenvolvidos durante a trajetória profissional da fundadora.",
 };
 
 /** Fundadora — usada no JSON-LD (Person). */
@@ -476,8 +589,16 @@ export const events: {
   eyebrow: string;
   title: RichText;
   intro: string;
-  photoLabel: string;
-  items: { name: string; description: string; kind: string; year?: string }[];
+  /** Foto principal (retângulo) e de detalhe (arco). */
+  photos: { main: ImageAsset; detail: ImageAsset };
+  items: {
+    name: string;
+    description: string;
+    /** Rótulo curto do tipo de participação. */
+    kind: string;
+    year?: string;
+    links?: ExternalHref[];
+  }[];
 } = {
   eyebrow: "A MIRA em movimento",
   title: [
@@ -486,50 +607,104 @@ export const events: {
   ],
   intro:
     "Participamos de eventos, debates e iniciativas que conectam pesquisa, mercado, inovação e inclusão.",
-  photoLabel: "Espaço para foto de palestra ou evento",
+  photos: {
+    main: {
+      src: "/images/eventos/congresso-cosmetologia.webp",
+      alt: "Jéssica Cosa palestra no palco do Congresso Brasileiro de Cosmetologia para uma plateia com fones de ouvido",
+      focus: "64% 50%",
+    },
+    detail: {
+      src: "/images/eventos/premio-abre.webp",
+      alt: "Jéssica Cosa segura o troféu ao lado dos jurados na cerimônia do Prêmio ABRE 2026",
+      focus: "88% 45%",
+    },
+  },
   items: [
     {
-      name: "EmbalaMundi",
+      name: "Emballa Mundi",
       description:
         "Mediação de painel sobre acessibilidade e inclusão nas embalagens.",
       kind: "Painel",
+      links: [
+        {
+          label: "Site oficial do evento",
+          href: "https://www.emballamundi.com.br/",
+        },
+      ],
     },
     {
-      name: "Prêmio ABRE",
-      description: "Participação como jurada e na cerimônia de premiação.",
-      kind: "Júri",
-    },
-    {
-      name: "Impact Hub",
+      name: "Prêmio ABRE 2026",
       description:
-        "Participação em iniciativas e eventos de inovação e negócios.",
-      kind: "Eventos",
+        "Participação de Jéssica Cosa como jurada e na entrega de troféu durante a cerimônia de premiação.",
+      kind: "Júri",
+      links: [
+        { label: "Site do prêmio", href: "https://www.premioabre.org.br/" },
+        {
+          label: "Galeria de vencedores de 2026",
+          href: "https://www.abre.org.br/galeria_inovacao/premio_abre_vencedores_2026_galeria.php",
+        },
+      ],
     },
     {
       name: "Empapel",
       description:
-        "Palestra sobre acessibilidade e o potencial do papel nas embalagens.",
-      kind: "Palestra",
+        "Palestra sobre acessibilidade e o potencial do papel nas embalagens e participação no episódio 11 do podcast Embalagem Consciente, “Muito além do Braille”.",
+      kind: "Palestra · Podcast",
+      links: [
+        { label: "Episódio no YouTube", href: "https://lnkd.in/dHizJinE" },
+        { label: "Episódio no Spotify", href: "https://mla.bs/e62e25ebac" },
+      ],
     },
     {
-      name: "ABRE",
+      name: "E-book UFPR · Publicidade, Consumo e Cultura Pop",
       description:
-        "Participação em iniciativas técnicas sobre inclusão e acessibilidade em embalagens.",
-      kind: "Técnico",
+        "Coautoria do artigo “Os impactos da baixa representatividade de mulheres com mais de 45 anos em comunicações de moda”.",
+      kind: "Publicação",
+      links: [
+        {
+          label: "Consultar a publicação na UFPR",
+          href: "https://sinapsense.ufpr.br/artigos/",
+        },
+      ],
+    },
+    {
+      name: "Formação em Pesquisa Inclusiva · ABEP",
+      description:
+        "Curso exclusivo ministrado por Jéssica Cosa, integrante da grade anual de cursos da ABEP.",
+      kind: "Curso",
+      links: [
+        {
+          label: "Conhecer a formação",
+          href: "https://abep.org/cursos-online-interna/?id=15",
+        },
+      ],
+    },
+    {
+      name: "CHAVE Podcast · Uninter",
+      description:
+        "Participação no episódio “Inovação e Diversidade nas Organizações”.",
+      kind: "Podcast",
+      links: [
+        {
+          label: "Assistir ao episódio",
+          href: "https://www.youtube.com/watch?v=xtkXATwYrN8&t=954s",
+        },
+      ],
     },
   ],
 };
 
-/** Parceiro: o título do card é `name` (ou `org`, se não houver nome). */
+/** Parceiro: o título é `name` (ou `org`, se não houver nome). */
 export interface Partner {
   name?: string;
   org?: string;
-  /** O que faz, em uma linha. */
-  role?: string;
+  /** Site ou perfil. Com link, o nome vira link externo. */
+  href?: string;
 }
 
 export interface Testimonial {
-  quote: string;
+  /** Parágrafos do depoimento. */
+  quote: string[];
   name: string;
   /** "Cargo, Empresa". */
   role: string;
@@ -551,17 +726,49 @@ export const partners: {
   intro:
     "Trabalhamos com uma rede de especialistas e parceiros para desenvolver soluções personalizadas.",
   networkTitle: "Rede de parceiros",
+  // Preencher `href` (site ou perfil) para o nome virar link.
   items: [
-    { org: "Alga Earth" },
     { org: "As Negas de Zinguidum" },
     { name: "Andrea Greca", org: "Berfim" },
-    { name: "Amanda Brasília" },
+    { name: "Amanda Brandão", org: "The Glass Room" },
     { name: "Beatriz Santa Rita", org: "Diversos Brasileiros" },
     { name: "Cassiane Albuquerque", org: "Canal_a" },
     { name: "Tici Weber", org: "Pesquisa de Consumo" },
+    { name: "Janaina Bernardino", org: "Siloé Consultoria" },
+    { name: "Luanny Faustino", org: "La Mira Coletiva" },
   ],
   testimonialsTitle: "O que dizem os clientes",
-  testimonials: [],
+  testimonials: [
+    {
+      quote: [
+        "Realizar a pesquisa de satisfação 2025 com o público do agro era um desafio importante para nós, principalmente porque sabemos que não é um público de fácil acesso e engajamento quando se trata de pesquisas.",
+        "O trabalho conduzido pela MIRA OBS foi extremamente positivo do início ao fim. A Jéssica foi muito atenciosa e profissional durante todo o processo, sempre nos atualizando sobre o andamento das coletas e conduzindo cada etapa com muita organização e transparência.",
+        "O resultado foi um relatório de pesquisa muito estratégico para a Caltim, trazendo insights relevantes que nos ajudam a tomar decisões mais assertivas e alinhadas às expectativas dos nossos clientes e canais.",
+        "Sem dúvida, foi uma parceria que agregou valor real ao nosso negócio.",
+      ],
+      name: "Tamara Muniz",
+      role: "Gerente de Marketing, Caltim Fertilizantes",
+    },
+    {
+      quote: [
+        "A Jéssica tem um olhar muito atento à diversidade.",
+        "Fiquei deslumbrada ao ver uma profissional que não pertence a nenhuma classe minorizada ser tão amplamente engajada nessa causa.",
+        "Seu papel como profissional impacta uma sociedade inteira, dando vez e voz àqueles que desejam ser ouvidos. Além disso, abre os olhos do mercado para o quanto essa necessidade é cada vez mais urgente.",
+        "Seu trabalho é extremamente impactante. Ele não fala apenas por meio dos números, mas também pelo olhar daqueles que clamam por representatividade e acolhimento.",
+        "Que você alcance palcos cada vez maiores para expandir esse projeto tão lindo — tão urgente, tão real e tão necessário à sociedade.",
+      ],
+      name: "Nayara Chalitta",
+      role: "Coordenação do Congresso ABC",
+    },
+    {
+      quote: [
+        "Jéssica conseguiu, de forma atenta e profunda, entender as nuances não sinalizadas de forma explícita no projeto, e trouxe uma consultoria muito além do esperado. Ela captou a essência da marca, mas também a essência do projeto, e de forma muito assertiva, trouxe uma solução de inclusão e diversidade ideal para o que estávamos procurando.",
+        "A cereja do bolo foi que a proposta não só atendia o propósito do projeto mas a Jéssica também analisa a realidade do budget da marca e trouxe propostas tangíveis para a nossa realidade, foi 10/10.",
+      ],
+      name: "Renata Mendes",
+      role: "Gerente de Produtos, Beyoung",
+    },
+  ],
 };
 
 /** Contato. */

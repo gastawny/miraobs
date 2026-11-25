@@ -63,6 +63,15 @@ export function IconArrowRight({ className }: IconProps) {
   );
 }
 
+/** Link externo (abre em nova aba). */
+export function IconExternal({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="M7 17L17 7M9 7h8v8" />
+    </StrokeIcon>
+  );
+}
+
 export function IconPause({ className }: IconProps) {
   return (
     <StrokeIcon className={className}>

@@ -1,6 +1,6 @@
 import { SectionWrapper } from "@/components/layout/section-wrapper";
 import { CountUp } from "@/components/ui/count-up";
-import { PlaceholderImage } from "@/components/ui/placeholder-image";
+import { Photo } from "@/components/ui/photo";
 import {
   clipUp,
   RevealItem,
@@ -25,10 +25,10 @@ export function Experiencia() {
       <div className="relative w-full max-w-[480px] justify-self-center">
         {/* Retrato em arco revela de baixo para cima; o "12+" conta. */}
         <RevealItem variants={clipUp}>
-          <PlaceholderImage
-            label={experience.portraitLabel}
-            caption="Retrato · Jéssica Cosa"
-            className="aspect-[1/1.15] items-end justify-center rounded-t-full pb-5"
+          <Photo
+            image={experience.portrait}
+            sizes="(min-width: 1024px) 480px, 90vw"
+            className="aspect-[1/1.15] rounded-t-full"
           />
         </RevealItem>
         <RevealItem
@@ -72,23 +72,22 @@ export function Experiencia() {
             {experience.highlights.map((item, index) => (
               <RevealItem
                 as="li"
-                key={item.project}
+                key={item.title}
                 variants={slideRight}
                 className={cn(
-                  "flex flex-wrap justify-between gap-x-4 gap-y-0.5 border-t py-3 last:border-b last:border-b-mira-line",
+                  "flex flex-col gap-1 border-t py-3.5 last:border-b last:border-b-mira-line",
                   index === 0 ? "border-t-mira-purple" : "border-t-mira-line",
                 )}
               >
                 <span className="font-display text-lg font-semibold">
-                  {item.project}
+                  {item.title}
                 </span>
-                <span className="text-sm text-mira-muted">{item.org}</span>
+                <span className="text-sm leading-normal text-mira-muted">
+                  {item.description}
+                </span>
               </RevealItem>
             ))}
           </Stagger>
-          <RevealItem as="p" className="mt-2.5 text-[13px] text-mira-muted">
-            {experience.highlightsNote}
-          </RevealItem>
         </div>
       </div>
     </SectionWrapper>

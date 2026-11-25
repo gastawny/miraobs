@@ -3,9 +3,9 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { SectionWrapper } from "@/components/layout/section-wrapper";
-import { PlaceholderImage } from "@/components/ui/placeholder-image";
+import { IconExternal } from "@/components/ui/icons";
+import { Photo } from "@/components/ui/photo";
 import {
-  clipUp,
   EASE_OUT,
   RevealItem,
   Stagger,
@@ -124,24 +124,11 @@ export function Cases() {
                 exit={{ opacity: 0, y: -8, transition: { duration: 0.2 } }}
                 className="flex flex-col gap-[22px]"
               >
-                <div className="grid h-[clamp(180px,20vw,260px)] grid-cols-[2fr_1fr] gap-2.5">
-                  <PlaceholderImage
-                    label="Espaço para imagem do case"
-                    caption="Imagem do projeto"
-                    className="items-end p-3"
-                  />
-                  <motion.div
-                    data-reveal=""
-                    initial="hidden"
-                    animate="visible"
-                    variants={clipUp}
-                  >
-                    <PlaceholderImage
-                      label="Espaço para imagem de detalhe do case"
-                      className="size-full rounded-t-full bg-mira-lilac"
-                    />
-                  </motion.div>
-                </div>
+                <Photo
+                  image={selected.image}
+                  sizes="(min-width: 1024px) 600px, 92vw"
+                  className="aspect-[3/2] w-full"
+                />
                 <p className="text-[13px] font-bold tracking-[0.06em] text-mira-purple">
                   CASE {pad(active + 1)} · {selected.tag}
                 </p>
@@ -169,9 +156,13 @@ export function Cases() {
                   <div>
                     <a
                       href={selected.link.href}
-                      className="inline-flex min-h-12 items-center bg-mira-purple px-[22px] font-display text-[15px] font-semibold text-mira-white transition-colors hover:bg-mira-purple-dark"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-12 items-center gap-2 bg-mira-purple px-[22px] font-display text-[15px] font-semibold text-mira-white transition-colors hover:bg-mira-purple-dark"
                     >
                       {selected.link.label}
+                      <span className="sr-only"> (abre em nova aba)</span>
+                      <IconExternal className="size-4" />
                     </a>
                   </div>
                 )}

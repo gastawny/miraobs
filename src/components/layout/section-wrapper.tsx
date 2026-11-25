@@ -20,6 +20,8 @@ interface SectionWrapperProps {
   reveal?: boolean;
   /** Classes do container interno (sobrescrevem padding/largura). */
   className?: string;
+  /** Camadas full-bleed atrás do conteúdo (ex.: foto de fundo + véu). */
+  backdrop?: ReactNode;
   /** Conteúdo full-bleed depois do container (ex.: faixas decorativas). */
   trailing?: ReactNode;
   children: ReactNode;
@@ -44,6 +46,7 @@ export function SectionWrapper({
   labelledBy,
   reveal = true,
   className,
+  backdrop,
   trailing,
   children,
 }: SectionWrapperProps) {
@@ -52,8 +55,13 @@ export function SectionWrapper({
       id={section.id}
       aria-labelledby={labelledBy}
       data-section-theme={section.theme}
-      className={cn("w-full", themeClasses[section.theme])}
+      className={cn(
+        "w-full",
+        backdrop && "relative isolate",
+        themeClasses[section.theme],
+      )}
     >
+      {backdrop}
       {reveal ? (
         <motion.div
           initial="hidden"

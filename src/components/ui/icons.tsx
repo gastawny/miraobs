@@ -81,6 +81,16 @@ export function IconExternal({ className }: IconProps) {
   );
 }
 
+/** Tema de cores (contraste): círculo com metade preenchida. */
+export function IconTheme({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none" />
+    </StrokeIcon>
+  );
+}
+
 export function IconPause({ className }: IconProps) {
   return (
     <StrokeIcon className={className}>

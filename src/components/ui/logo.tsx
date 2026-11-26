@@ -17,7 +17,11 @@ export function Logo({ className, priority }: LogoProps) {
       width={620}
       height={440}
       priority={priority}
-      className={cn("block h-[46px] w-auto", className)}
+      // No tema escuro o roxo da logo some no fundo: vira clara.
+      className={cn(
+        "block h-[46px] w-auto dark:brightness-0 dark:invert",
+        className,
+      )}
     />
   );
 }

@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* `dark:` = tema escuro escolhido no seletor (data-theme no <html>), não a
+   preferência do sistema — o script do layout já traduz a preferência. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
   /* Paleta MIRA_obs — espelha o design "MIRA — Nova LP". Hex só aqui. */
   --color-mira-purple: #503b7c;
@@ -20,8 +24,21 @@
   /* Sobre fundo roxo: texto secundário e divisórias. */
   --color-mira-on-purple: #e8e1f2;
   --color-mira-purple-rule: #7a68a2;
+  /* Fundo escurecido atrás do menu mobile (igual em todos os temas). */
+  --color-mira-scrim: #1b1424;
 
   --animate-marquee: marquee 60s linear infinite;
+  /* Anel do controle da troca automática (duração vem do componente). */
+  --animate-autoplay-ring: autoplay-ring 3s linear forwards;
+
+  @keyframes autoplay-ring {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
 
   @keyframes marquee {
     from {
@@ -40,6 +57,83 @@
 
 :root {
   --container-max: 1280px;
+}
+
+/* ─────────────────────────────── Temas ───────────────────────────────────
+ * Os utilitários (`bg-mira-*`, `text-mira-*`…) leem as variáveis acima; cada
+ * tema só redefine as variáveis (no <html> pelo seletor, ou num elemento, como
+ * as amostras do menu). Escolha salva em localStorage pelo script do layout.
+ * ------------------------------------------------------------------------- */
+
+/* Escuro: superfícies claras ficam escuras e o roxo de destaque clareia
+   (botões roxos viram lilás com texto escuro). */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-mira-white: #17131e;
+  --color-mira-mist: #211a2b;
+  --color-mira-lilac: #3b3050;
+  --color-mira-line: #3d3350;
+  --color-mira-hatch: #2b2338;
+  --color-mira-ink: #ece8f2;
+  --color-mira-muted: #c2bace;
+  --color-mira-subtle: #a59db1;
+  --color-mira-purple: #bca9e8;
+  --color-mira-purple-dark: #d6cbf2;
+  --color-mira-purple-light: #9d89cb;
+}
+
+/* Paleta clara (espelha @theme). Vale no tema claro explícito e, no escuro,
+   dentro das superfícies roxas (hero, Movimento, painéis com
+   data-surface="purple") e da faixa de logos (data-surface="light"): essas
+   mantêm o visual original. */
+[data-theme="light"],
+[data-theme="dark"]
+  :is(
+    [data-section-theme="purple"],
+    [data-surface="purple"],
+    [data-surface="light"]
+  ) {
+  color-scheme: light;
+  --color-mira-white: #fefefe;
+  --color-mira-mist: #f5f1fa;
+  --color-mira-lilac: #d9cfea;
+  --color-mira-line: #ddd3ea;
+  --color-mira-hatch: #e9e2f3;
+  --color-mira-ink: #3a3740;
+  --color-mira-muted: #5a5563;
+  --color-mira-subtle: #6f6878;
+  --color-mira-purple: #503b7c;
+  --color-mira-purple-dark: #34264f;
+  --color-mira-purple-light: #8c76b8;
+  --color-mira-on-purple: #e8e1f2;
+  --color-mira-purple-rule: #7a68a2;
+}
+
+/* Daltonismo: azul-marinho + âmbar (par distinguível em todos os tipos de
+   daltonismo) e contraste AAA. Texto 18:1, destaque 8,9:1, âmbar sobre o
+   azul 5,5:1. */
+[data-theme="colorblind"] {
+  color-scheme: light;
+  --color-mira-white: #ffffff;
+  --color-mira-mist: #eef3f9;
+  --color-mira-lilac: #ffc24d;
+  --color-mira-line: #c3d1e2;
+  --color-mira-hatch: #e3ebf5;
+  --color-mira-ink: #14171c;
+  --color-mira-muted: #343b46;
+  --color-mira-subtle: #4b5360;
+  --color-mira-purple: #0a4b85;
+  --color-mira-purple-dark: #06325a;
+  --color-mira-purple-light: #2f6aa8;
+  --color-mira-on-purple: #e9f1fa;
+  --color-mira-purple-rule: #7aa3d1;
+}
+
+/* Daltonismo: links de texto (sem fundo) sempre sublinhados — o destaque não
+   depende só da cor. */
+[data-theme="colorblind"] :is(main, footer) a:not([class*="bg-"]) {
+  text-decoration-line: underline;
+  text-underline-offset: 4px;
 }
 
 html {
@@ -69,6 +163,12 @@ body {
 [data-section-theme="purple"] :focus-visible,
 [data-surface="purple"] :focus-visible {
   outline-color: var(--color-mira-white);
+}
+
+/* Seção que recebeu o foco ao navegar pelo menu (tabindex temporário): o foco
+   só marca o ponto de partida do Tab, sem contorno na seção inteira. */
+[data-section-theme][tabindex="-1"]:focus {
+  outline: none;
 }
 
 /* Respect the OS "reduce motion" preference for CSS-driven motion. The `motion`

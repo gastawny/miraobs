@@ -40,12 +40,18 @@ export function Clientes() {
       <div className="flex flex-col border-y border-mira-line sm:min-h-[96px] sm:flex-row sm:items-stretch">
         <h2
           id={TITLE_ID}
+          data-surface="purple"
           className="flex flex-none items-center bg-mira-purple-dark px-[clamp(20px,3vw,40px)] py-3 font-display text-sm leading-[1.35] font-semibold tracking-[0.08em] text-mira-white sm:max-w-[220px]"
         >
           {clients.title}
         </h2>
 
-        <div className="flex min-h-[84px] min-w-0 flex-1 items-stretch">
+        {/* Faixa sempre clara (também no tema escuro): as logos têm fundo
+            branco ou texto escuro. */}
+        <div
+          data-surface="light"
+          className="flex min-h-[84px] min-w-0 flex-1 items-stretch bg-mira-white"
+        >
           <div className="group flex min-w-0 flex-1 items-center overflow-hidden">
             <ul
               className={cn(

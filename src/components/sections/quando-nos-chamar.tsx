@@ -35,7 +35,7 @@ export function QuandoNosChamar() {
             variants={slideRight}
             className="grid items-baseline gap-x-8 gap-y-1 border-b border-mira-line py-[clamp(16px,2vw,24px)] md:grid-cols-2"
           >
-            <span className="font-display text-[clamp(30px,3.4vw,50px)] leading-[1.05] tracking-[-0.02em]">
+            <span className="font-display text-[clamp(24px,3.4vw,34px)] leading-[1.05] tracking-[-0.02em]">
               <span className="font-light">{item.verb}</span>{" "}
               <strong className="font-bold text-mira-purple">
                 {item.object}

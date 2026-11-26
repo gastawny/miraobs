@@ -4,6 +4,7 @@ import { motion, type Variants } from "motion/react";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { SectionWrapper } from "@/components/layout/section-wrapper";
+import { AutoplayControl, useAutoplay } from "@/components/ui/autoplay";
 import { Photo } from "@/components/ui/photo";
 import { EASE_OUT, RevealItem } from "@/components/ui/reveal";
 import { SectionHeader } from "@/components/ui/section-heading";
@@ -39,13 +40,75 @@ const panelPhoto: Variants = {
   },
 };
 
+type Solution = (typeof solutions.items)[number];
+
+/**
+ * Texto de uma frente. `ghost`: cópia invisível e inerte, só para reservar a
+ * altura da frente mais longa (o painel não muda de altura a cada troca).
+ */
+function PanelText({
+  item,
+  ghost = false,
+}: {
+  item: Solution;
+  ghost?: boolean;
+}) {
+  const Item = ghost ? "li" : motion.li;
+  const Note = ghost ? "p" : motion.p;
+  const itemProps = ghost ? {} : { "data-reveal": "", variants: panelItem };
+
+  return (
+    <>
+      <p
+        id={ghost ? undefined : PANEL_TITLE_ID}
+        className="font-display text-[15px] font-semibold uppercase tracking-[0.2em] text-mira-lilac"
+      >
+        {item.label}
+      </p>
+      <h3 className="font-display text-[clamp(30px,3.4vw,48px)] leading-[1.05] font-light tracking-[-0.02em]">
+        {item.tagline}
+      </h3>
+      <p className="text-base leading-relaxed text-mira-on-purple">
+        {item.description}
+      </p>
+      <ul className="mt-1.5 flex flex-col border-t border-mira-purple-rule">
+        {item.items.map((entry) => (
+          <Item
+            key={entry}
+            {...itemProps}
+            className="flex items-center gap-3 border-b border-mira-purple-rule py-2.5 text-[15px]"
+          >
+            <Triangle className="h-[11px] w-2 text-mira-lilac" />
+            {entry}
+          </Item>
+        ))}
+      </ul>
+      {item.note && (
+        <Note
+          {...itemProps}
+          className="mt-1 border-l-2 border-mira-lilac pl-3.5 text-[15px] leading-relaxed text-mira-on-purple"
+        >
+          {item.note}
+        </Note>
+      )}
+    </>
+  );
+}
+
 export function Solucoes() {
   const [active, setActive] = useState(0);
   const panelRef = useRef<HTMLElement>(null);
+  // Troca a frente aberta a cada 3 s (volta à primeira depois da última).
+  // Não mexe no foco: só o clique leva o foco ao painel.
+  const autoplay = useAutoplay({
+    onAdvance: () => setActive((index) => (index + 1) % solutions.items.length),
+  });
 
   // O botão clicado some (vira o painel): renderiza na hora e leva o foco para
   // o painel aberto, para quem navega por teclado/leitor de tela não se perder.
+  // Clicar numa frente para a troca automática.
   const select = (index: number) => {
+    autoplay.stop();
     flushSync(() => setActive(index));
     panelRef.current?.focus();
   };
@@ -64,7 +127,10 @@ export function Solucoes() {
         tinted={false}
       />
 
-      <RevealItem className="flex flex-col gap-2.5 md:min-h-[500px] md:flex-row">
+      <RevealItem
+        ref={autoplay.ref}
+        className="flex flex-col gap-2.5 md:min-h-[500px] md:flex-row"
+      >
         {solutions.items.map((item, index) => {
           const isActive = index === active;
           return (
@@ -86,41 +152,40 @@ export function Solucoes() {
                   tabIndex={-1}
                   aria-labelledby={PANEL_TITLE_ID}
                   data-surface="purple"
-                  className="grid w-full min-w-0 items-center gap-x-12 gap-y-8 bg-mira-purple p-[clamp(24px,3.5vw,48px)] text-mira-white outline-offset-[-4px] lg:grid-cols-2"
+                  className="relative grid w-full min-w-0 items-center gap-x-12 gap-y-8 bg-mira-purple p-[clamp(24px,3.5vw,48px)] text-mira-white outline-offset-[-4px] lg:grid-cols-2"
                 >
-                  <motion.div
-                    data-reveal=""
-                    initial="hidden"
-                    animate="visible"
-                    variants={panelContent}
-                    className="flex flex-col gap-4"
-                  >
-                    <p
-                      id={PANEL_TITLE_ID}
-                      className="font-display text-[15px] font-semibold uppercase tracking-[0.2em] text-mira-lilac"
-                    >
-                      {item.label}
-                    </p>
-                    <h3 className="font-display text-[clamp(30px,3.4vw,48px)] leading-[1.05] font-light tracking-[-0.02em]">
-                      {item.tagline}
-                    </h3>
-                    <p className="text-base leading-relaxed text-mira-on-purple">
-                      {item.description}
-                    </p>
-                    <ul className="mt-1.5 flex flex-col border-t border-mira-purple-rule">
-                      {item.items.map((entry) => (
-                        <motion.li
-                          key={entry}
+                  <AutoplayControl
+                    autoplay={autoplay}
+                    label="das soluções"
+                    className="absolute top-3 right-3 text-mira-white hover:bg-mira-purple-dark"
+                  />
+                  {/* As três frentes empilhadas na mesma célula: só a ativa
+                      aparece; as outras só reservam altura. */}
+                  <div className="grid">
+                    {solutions.items.map((other, otherIndex) =>
+                      otherIndex === index ? (
+                        <motion.div
+                          key={other.label}
                           data-reveal=""
-                          variants={panelItem}
-                          className="flex items-center gap-3 border-b border-mira-purple-rule py-2.5 text-[15px]"
+                          initial="hidden"
+                          animate="visible"
+                          variants={panelContent}
+                          className="col-start-1 row-start-1 flex flex-col gap-4 self-center"
                         >
-                          <Triangle className="h-[11px] w-2 text-mira-lilac" />
-                          {entry}
-                        </motion.li>
-                      ))}
-                    </ul>
-                  </motion.div>
+                          <PanelText item={other} />
+                        </motion.div>
+                      ) : (
+                        <div
+                          key={other.label}
+                          aria-hidden="true"
+                          inert
+                          className="invisible col-start-1 row-start-1 flex flex-col gap-4 self-center"
+                        >
+                          <PanelText item={other} ghost />
+                        </div>
+                      ),
+                    )}
+                  </div>
                   <motion.div
                     data-reveal=""
                     initial="hidden"

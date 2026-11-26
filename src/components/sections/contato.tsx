@@ -23,7 +23,7 @@ const FORM_TITLE_ID = "contato-form-titulo";
 const initialState: ContatoFormState = { status: "idle" };
 
 const inputClass =
-  "min-h-12 border-[1.5px] border-mira-lilac bg-mira-white px-3.5 text-base text-mira-ink transition-colors hover:border-mira-purple-light aria-[invalid=true]:border-mira-purple";
+  "min-h-12 border-[1.5px] border-mira-purple-light bg-mira-white px-3.5 text-base text-mira-ink transition-colors hover:border-mira-purple aria-[invalid=true]:border-mira-purple";
 
 interface FieldProps {
   id: string;
@@ -118,6 +118,7 @@ export function Contato() {
           <RevealItem variants={slideRight}>
             <a
               href={siteConfig.whatsappUrl}
+              data-surface="purple"
               className="group grid grid-cols-[52px_minmax(0,1fr)_auto] items-center gap-4 bg-mira-purple px-5 py-[18px] text-mira-white transition-colors hover:bg-mira-purple-dark"
             >
               <span className="flex size-[52px] items-center justify-center rounded-full bg-mira-white text-mira-purple">

@@ -68,12 +68,15 @@ export function SectionWrapper({
           whileInView="visible"
           viewport={{ once: true, margin: "0px 0px -100px 0px" }}
           variants={orchestrate}
+          data-section-content=""
           className={cn(containerClass, className)}
         >
           {children}
         </motion.div>
       ) : (
-        <div className={cn(containerClass, className)}>{children}</div>
+        <div data-section-content="" className={cn(containerClass, className)}>
+          {children}
+        </div>
       )}
       {trailing}
     </section>

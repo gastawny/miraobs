@@ -3,6 +3,7 @@
 import { AnimatePresence, motion, type Variants } from "motion/react";
 import { type ReactNode, useState } from "react";
 import { SectionWrapper } from "@/components/layout/section-wrapper";
+import { AutoplayControl, useAutoplay } from "@/components/ui/autoplay";
 import { ExternalLink } from "@/components/ui/external-link";
 import { IconArrowLeft, IconArrowRight } from "@/components/ui/icons";
 import { EASE_OUT, RevealItem, Stagger } from "@/components/ui/reveal";
@@ -12,6 +13,8 @@ import { cn } from "@/lib/utils";
 
 const TITLE_ID = "parceiros-titulo";
 const TESTIMONIALS_VISIBLE = 2;
+/** Depoimentos são longos: mais tempo que os 3 s das outras trocas. */
+const TESTIMONIALS_DELAY = 8000;
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -117,6 +120,11 @@ function CarouselArrows({
 export function Parceiros() {
   const testimonialCarousel = useCarousel(partners.testimonials.length);
   const hasTestimonialNav = partners.testimonials.length > TESTIMONIALS_VISIBLE;
+  const autoplay = useAutoplay<HTMLElement>({
+    onAdvance: testimonialCarousel.next,
+    delay: TESTIMONIALS_DELAY,
+    enabled: hasTestimonialNav,
+  });
 
   const visibleTestimonials = windowOf(
     partners.testimonials,
@@ -184,6 +192,7 @@ export function Parceiros() {
 
       {partners.testimonials.length > 0 && (
         <section
+          ref={autoplay.ref}
           id="depoimentos"
           aria-roledescription="carrossel"
           aria-label={partners.testimonialsTitle}
@@ -194,22 +203,36 @@ export function Parceiros() {
               {partners.testimonialsTitle}
             </h3>
             {hasTestimonialNav && (
-              <CarouselArrows
-                onPrev={testimonialCarousel.prev}
-                onNext={testimonialCarousel.next}
-                prevLabel="Depoimento anterior"
-                nextLabel="Próximo depoimento"
-                className="gap-4"
-              >
-                <span className="font-display text-lg font-semibold text-mira-purple">
-                  {pad(testimonialCarousel.index + 1)} /{" "}
-                  {pad(partners.testimonials.length)}
-                </span>
-              </CarouselArrows>
+              <div className="flex flex-wrap items-center gap-4">
+                {/* Usar as setas para a troca automática. */}
+                <CarouselArrows
+                  onPrev={() => {
+                    autoplay.stop();
+                    testimonialCarousel.prev();
+                  }}
+                  onNext={() => {
+                    autoplay.stop();
+                    testimonialCarousel.next();
+                  }}
+                  prevLabel="Depoimento anterior"
+                  nextLabel="Próximo depoimento"
+                  className="gap-4"
+                >
+                  <span className="font-display text-lg font-semibold text-mira-purple">
+                    {pad(testimonialCarousel.index + 1)} /{" "}
+                    {pad(partners.testimonials.length)}
+                  </span>
+                </CarouselArrows>
+                <AutoplayControl
+                  autoplay={autoplay}
+                  label="dos depoimentos"
+                  className="text-mira-purple hover:bg-mira-mist"
+                />
+              </div>
             )}
           </div>
           <div
-            aria-live="polite"
+            aria-live={autoplay.running ? "off" : "polite"}
             className="relative grid md:grid-cols-2 lg:col-span-2"
           >
             <AnimatePresence

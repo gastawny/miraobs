@@ -3,6 +3,7 @@ import { Josefin_Sans, Quicksand } from "next/font/google";
 import { Providers } from "@/components/providers";
 import { SiteJsonLd } from "@/components/seo/structured-data";
 import { founder, siteConfig } from "@/lib/site-config";
+import { themeScript } from "@/lib/theme";
 import "./globals.css";
 
 const josefin = Josefin_Sans({
@@ -67,10 +68,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
+    // `data-theme` é aplicado pelo script antes da pintura (pode divergir do
+    // HTML do servidor): suppressHydrationWarning só neste elemento.
     <html
       lang="pt-BR"
       className={`${josefin.variable} ${quicksand.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        <script
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: script fixo do tema (sem dado externo), precisa rodar antes da pintura
+          dangerouslySetInnerHTML={{ __html: themeScript }}
+        />
+      </head>
       <body className="min-h-full flex flex-col">
         {/* Sem JS as animações de entrada nunca disparam: mostra tudo direto. */}
         <noscript>

@@ -3,6 +3,7 @@
 import { useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { SectionWrapper } from "@/components/layout/section-wrapper";
+import { AutoplayControl, useAutoplay } from "@/components/ui/autoplay";
 import { ExternalLink } from "@/components/ui/external-link";
 import { IconArrowLeft, IconArrowRight } from "@/components/ui/icons";
 import { Photo } from "@/components/ui/photo";
@@ -153,19 +154,47 @@ export function Movimento() {
     });
   };
 
+  // Avança um card a cada 3 s; no fim do trilho, volta ao primeiro.
+  const autoplay = useAutoplay({
+    onAdvance: () => {
+      const el = trackRef.current;
+      if (!el) return;
+      if (readRail(el).atEnd) {
+        el.scrollTo({ left: 0, behavior: reduceMotion ? "auto" : "smooth" });
+      } else {
+        step(1);
+      }
+    },
+  });
+
+  /** Setas: param a troca automática. */
+  const stepByUser = (direction: 1 | -1) => {
+    autoplay.stop();
+    step(direction);
+  };
+
   return (
     <SectionWrapper
       section={sectionsById.movimento}
       labelledBy={TITLE_ID}
       className="grid items-end gap-x-12 gap-y-6 pb-10 md:pb-12 lg:grid-cols-3"
       trailing={
-        <div className="pb-[clamp(72px,8vw,112px)]">
+        <div ref={autoplay.ref} className="pb-[clamp(72px,8vw,112px)]">
+          {/* Arrastar, tocar, rolar na horizontal ou usar o teclado no trilho
+              para a troca automática (a rolagem dela mesma não conta). */}
           <section
             ref={trackRef}
             id={TRACK_ID}
             aria-roledescription="carrossel"
             aria-label="Eventos, publicações e participações"
             onScroll={(event) => setRail(readRail(event.currentTarget))}
+            onPointerDown={autoplay.stop}
+            onKeyDown={autoplay.stop}
+            onWheel={(event) => {
+              if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
+                autoplay.stop();
+              }
+            }}
             className={cn(
               "snap-x snap-mandatory overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
               bleedScrollPadding,
@@ -219,7 +248,7 @@ export function Movimento() {
             aria-label="Evento anterior"
             aria-controls={TRACK_ID}
             disabled={rail.atStart}
-            onClick={() => step(-1)}
+            onClick={() => stepByUser(-1)}
             className={cn(
               arrowButton,
               "text-mira-white hover:bg-mira-purple-dark",
@@ -232,7 +261,7 @@ export function Movimento() {
             aria-label="Próximo evento"
             aria-controls={TRACK_ID}
             disabled={rail.atEnd}
-            onClick={() => step(1)}
+            onClick={() => stepByUser(1)}
             className={cn(
               arrowButton,
               "bg-mira-white text-mira-purple hover:bg-mira-lilac",
@@ -240,6 +269,11 @@ export function Movimento() {
           >
             <IconArrowRight className="size-[18px]" />
           </button>
+          <AutoplayControl
+            autoplay={autoplay}
+            label="dos eventos"
+            className="ml-1 text-mira-white hover:bg-mira-purple-dark"
+          />
         </div>
       </RevealItem>
     </SectionWrapper>

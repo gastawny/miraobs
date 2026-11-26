@@ -171,6 +171,7 @@ export function Metodo() {
               as="li"
               key={label}
               variants={step}
+              data-surface={last ? "purple" : undefined}
               className={cn(
                 "flex flex-col gap-2.5 px-6 pt-6 pb-[26px]",
                 last ? "bg-mira-purple text-mira-white" : "bg-mira-white",

@@ -17,59 +17,10 @@ const photoFocus: Variants = {
   visible: { scale: 1, transition: { duration: 1.6, ease: EASE_OUT } },
 };
 
-/** Cantoneira do visor: entra afastada e "fecha" no enquadramento da pupila. */
-const cornerFocus: Variants = {
-  hidden: ({ x, y }: { x: number; y: number }) => ({ opacity: 0, x, y }),
-  visible: {
-    opacity: 1,
-    x: 0,
-    y: 0,
-    transition: { duration: 0.9, ease: EASE_OUT },
-  },
-};
-
-const corners = [
-  {
-    offset: { x: -40, y: -40 },
-    className: "top-0 left-0 border-t-[3px] border-l-[3px]",
-  },
-  {
-    offset: { x: 40, y: -40 },
-    className: "top-0 right-0 border-t-[3px] border-r-[3px]",
-  },
-  {
-    offset: { x: -40, y: 40 },
-    className: "bottom-0 left-0 border-b-[3px] border-l-[3px]",
-  },
-  {
-    offset: { x: 40, y: 40 },
-    className: "right-0 bottom-0 border-r-[3px] border-b-[3px]",
-  },
-];
-
-/** Mira: o anel entra grande e assenta; as linhas crescem do centro. */
-const ringFocus: Variants = {
-  hidden: { opacity: 0, scale: 1.8 },
-  visible: {
-    opacity: 1,
-    scale: 1,
-    transition: { duration: 0.9, ease: EASE_OUT },
-  },
-};
-
-const growY: Variants = {
-  hidden: { scaleY: 0 },
-  visible: { scaleY: 1, transition: { duration: 0.7, ease: EASE_OUT } },
-};
-
-const growLine: Variants = {
-  hidden: { scaleX: 0 },
-  visible: { scaleX: 1, transition: { duration: 0.7, ease: EASE_OUT } },
-};
-
 /* Geometria da foto: em vez de `object-cover`, a foto é escalada e deslocada
  * para que a pupila (`hero.pupil`, na imagem) caia exatamente no alvo do
- * quadro (`hero.targets`), em qualquer tamanho de tela. A escala é a menor que
+ * quadro (`hero.targets`), em qualquer tamanho de tela: é o que enquadra o
+ * olho (ampliado no mobile, à direita no desktop). A escala é a menor que
  * cobre o quadro (ou `zoom` × a largura dele). `cqw`/`cqh` = medidas do quadro
  * (container de tamanho). Mobile e desktop têm alvos próprios: os valores vão
  * em variáveis CSS e `mediaVars` escolhe o par ativo por breakpoint. */
@@ -104,13 +55,8 @@ const photoFrameStyle: CSSProperties = {
   top: `calc(var(--ty) * 1cqh - var(--w) * ${+(ratio * pupil.y).toFixed(4)})`,
 };
 
-const visorStyle: CSSProperties = {
-  left: "calc(var(--tx) * 1%)",
-  top: "calc(var(--ty) * 1%)",
-};
-
 /**
- * Foto + véu + visor centrado na pupila. Mobile: faixa no topo que se
+ * Foto + véu. Mobile: faixa no topo, com o olho ampliado, que se
  * dissolve no roxo (o texto vem abaixo, sem véu por cima). Desktop: foto no
  * hero inteiro com véu lateral do lado do texto.
  */
@@ -150,46 +96,6 @@ function HeroBackdrop() {
           aria-hidden="true"
           className="absolute inset-0 bg-linear-to-b from-mira-purple-dark/25 via-mira-purple-dark/5 via-50% to-mira-purple-dark lg:bg-linear-to-r lg:from-mira-purple-dark/95 lg:from-0% lg:via-mira-purple-dark/70 lg:via-40% lg:to-mira-purple-dark/0 lg:to-80%"
         />
-
-        {/* Visor focando a pupila. Some entre lg e xl, onde encostaria no
-            texto. O anel acompanha o tamanho da pupila (≈7% da largura da
-            foto). */}
-        <Stagger
-          trigger="mount"
-          stagger={0.12}
-          delay={0.5}
-          aria-hidden="true"
-          className="absolute size-[56cqw] max-h-[80cqh] max-w-[80cqh] -translate-1/2 lg:size-[min(26vw,440px)] lg:max-h-none lg:max-w-none lg:max-xl:hidden"
-          style={visorStyle}
-        >
-          {corners.map((corner) => (
-            <RevealItem
-              key={corner.className}
-              as="span"
-              variants={cornerFocus}
-              custom={corner.offset}
-              className={cn(
-                "absolute size-[18%] border-mira-white",
-                corner.className,
-              )}
-            />
-          ))}
-          <RevealItem
-            as="span"
-            variants={ringFocus}
-            className="absolute top-1/2 left-1/2 size-[calc(var(--w)*0.085)] -translate-1/2 rounded-full border-2 border-mira-white ring-1 ring-mira-purple/35"
-          />
-          <RevealItem
-            as="span"
-            variants={growY}
-            className="absolute top-[22%] left-1/2 h-[56%] w-0.5 -translate-x-1/2 bg-[linear-gradient(var(--color-mira-white)_0_38%,transparent_38%_62%,var(--color-mira-white)_62%)]"
-          />
-          <RevealItem
-            as="span"
-            variants={growLine}
-            className="absolute top-1/2 left-[22%] h-0.5 w-[56%] -translate-y-1/2 bg-[linear-gradient(90deg,var(--color-mira-white)_0_38%,transparent_38%_62%,var(--color-mira-white)_62%)]"
-          />
-        </Stagger>
       </div>
     </Stagger>
   );

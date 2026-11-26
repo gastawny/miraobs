@@ -1,6 +1,7 @@
 "use client";
 
 import { type HTMLMotionProps, motion, type Variants } from "motion/react";
+import type { Ref } from "react";
 
 /**
  * Primitivos de animação de entrada (motion). Todos usam os rótulos de variant
@@ -77,7 +78,11 @@ const tags = {
 
 type Tag = keyof typeof tags;
 
-type MotionTagProps = Omit<HTMLMotionProps<"div">, "ref"> & { as?: Tag };
+type MotionTagProps = Omit<HTMLMotionProps<"div">, "ref"> & {
+  as?: Tag;
+  /** React 19: `ref` é prop comum (ex.: observar o bloco na troca automática). */
+  ref?: Ref<HTMLDivElement>;
+};
 
 /** Elemento que anima ao receber `visible` do orquestrador mais próximo. */
 export function RevealItem({

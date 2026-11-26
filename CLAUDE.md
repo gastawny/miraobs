@@ -23,13 +23,16 @@ inspirados em `../portfolio-site`.
   legais standalone via `LegalPage`)
 - `src/components/providers.tsx` — `MotionConfig reducedMotion="user"` (respeita
   "reduzir movimento" do SO)
-- `src/components/layout/` — `navbar` (sticky branca; hambúrguer + drawer no
-  mobile), `footer` (colunas `/#id` + links legais), `section-wrapper` (prop
-  `backdrop` para camadas full-bleed atrás do conteúdo), `legal-page`
+- `src/components/layout/` — `navbar` (sticky; barra horizontal a partir de
+  `lg`, hambúrguer + drawer abaixo; links para seções da página rolam com o
+  conteúdo centralizado — ver Convenções), `theme-menu` (seletor de tema no
+  header), `footer` (colunas `/#id` + links legais), `section-wrapper` (prop
+  `backdrop` para camadas full-bleed atrás do conteúdo; o container interno
+  tem `data-section-content`), `legal-page`
 - `src/components/sections/` — um arquivo por seção da home, na ordem: `hero`
-  (banner full-bleed: foto + véu roxo + visor sobre a íris), `clientes`
+  (banner full-bleed: foto do olho + véu roxo), `clientes`
   (marquee de logos com botão pausar), `quem-somos`, `solucoes` (colunas que
-  expandem), `embalagens`, `quando-nos-chamar`, `cases` (desktop: lista + detalhe ao lado; mobile: acordeão — o case abre logo abaixo do item e a página rola até ele se ficou acima da tela),
+  expandem; troca automática), `embalagens`, `quando-nos-chamar`, `cases` (desktop: lista + detalhe ao lado; mobile: acordeão — o case abre logo abaixo do item e a página rola até ele se ficou acima da tela),
   `experiencia`, `metodo`, `movimento` (carrossel de eventos com scroll-snap: trilho que sangra até a borda direita, setas + indicador de rolagem; card = foto + detalhe sobreposto opcional `inset` círculo/faixa + links externos),
   `parceiros` (lista de parceiros + carrossel de depoimentos), `contato` (`"use client"` — form não-controlado via
   `useActionState` + server action; funciona sem JS)
@@ -37,12 +40,14 @@ inspirados em `../portfolio-site`.
   `SectionTitle`, `SectionHeader`), `rich-text`, `button-link`,
   `external-link` (nova aba + aviso p/ leitor de tela + ↗), `triangle`,
   `photo` (`next/image` com `fill` num quadro), `logo`, `icons.tsx` (ícones
-  SVG inline) e animação:
+  SVG inline), `autoplay` (`useAutoplay` + `AutoplayControl`: troca
+  automática de carrosséis/acordeões) e animação:
   `reveal` (`RevealItem`, `Stagger` + variants `fadeUp`, `slideRight`,
   `scaleIn`, `growX`, `clipUp`, `clipRight`), `count-up`, `scroll-words`
 - `src/lib/` — `utils.ts` (`cn`), `rich-text.ts` (tipo `RichText` + texto
   puro), `site-config.ts` (fonte única de seções/nav/marca + conteúdo das
-  seções)
+  seções), `theme.ts` (temas, script anti-flash; sem React — os hooks ficam
+  em `theme-menu`)
 - `src/lib/actions/` — server actions (`"use server"`): `contato.ts` valida o
   form e delega o envio à camada de email
 - `src/lib/email/` — camada de email agnóstica de provedor:
@@ -81,8 +86,23 @@ renderizam**: preencher no config faz o conteúdo aparecer.
 - Headings: `font-display` (Josefin Sans), sentence case, peso 300 com o
   trecho de destaque em `<strong>` 700 (roxo por padrão) via `RichText`/
   `SectionTitle`. Não usar uppercase em títulos (só em eyebrows curtos).
-- Navegação por âncora `#id` (scroll suave nativo). `site-config.ts` é a fonte
-  única das seções (ordem, tema, presença na navbar).
+- Navegação por âncora `#id`. A navbar intercepta cliques em links para seções
+  da página (menu, CTAs, rodapé) e rola com o conteúdo da seção (sem o padding
+  do container) centralizado abaixo do header; se não couber, o topo fica
+  24 px abaixo do header. Atualiza o hash e põe o foco na seção (`tabindex=-1`
+  temporário). Skip link e cliques com modificador seguem o nativo;
+  `scroll-padding-top` é o fallback. `site-config.ts` é a fonte única das
+  seções (ordem, tema, presença na navbar).
+- Troca automática (Soluções, Cases, eventos, depoimentos): `useAutoplay` +
+  `AutoplayControl` de `ui/autoplay.tsx`. 3 s (`AUTOPLAY_MS`; depoimentos 8 s),
+  volta ao primeiro depois do último. Pausa com o mouse em cima, fora da faixa
+  central da tela e com a aba oculta; para de vez em qualquer clique do
+  usuário no componente (chamar `autoplay.stop()`) ou com foco de teclado
+  dentro; desligada com "reduzir movimento". A troca automática não move foco
+  nem rola a página (só o clique faz isso). Live regions ficam `aria-live="off"`
+  enquanto roda. Blocos cuja altura variaria a cada troca reservam a altura do
+  item mais longo (cópias invisíveis com `aria-hidden` + `inert` na mesma célula
+  do grid).
 - Combine classes condicionais com `cn()` de `@/lib/utils`.
 
 ## Animações (motion)
@@ -92,14 +112,14 @@ renderizam**: preencher no config faz o conteúdo aparecer.
   `RevealItem`. Blocos sem `RevealItem` aparecem direto.
 - Listas longas ou blocos altos usam `<Stagger>` (gatilho próprio), para não
   animarem fora da tela. Hero usa `Stagger trigger="mount"`.
-- Assinaturas: hero "visor focando" (foto assenta de 1.08→1 sem opacidade,
-  para não atrasar o LCP; cantoneiras/mira fecham sobre a pupila).
+- Assinaturas: hero com a foto que "entra em foco" (assenta de 1.08→1 sem
+  opacidade, para não atrasar o LCP).
   A foto do hero não usa `object-cover`: é escalada/deslocada (container query
   units) para que `hero.pupil` (ponto na imagem) caia em `hero.targets`
-  (ponto no quadro da foto, com `zoom`), onde o visor é desenhado — trocar a
+  (ponto no quadro da foto, com `zoom`) — é o enquadramento do olho; trocar a
   foto exige medir a pupila de novo. Mobile (< lg): o quadro é uma faixa no
   topo (`min(42svh,400px)`) que se dissolve no roxo, com o texto abaixo;
-  desktop: o hero inteiro, com véu lateral. O visor some só entre lg e xl. `ScrollWords` em Quem
+  desktop: o hero inteiro, com véu lateral. `ScrollWords` em Quem
   somos, círculos convergindo no Método, `CountUp` nos números, layout
   animation nas colunas de Soluções, `layoutId` no destaque dos Cases,
   `AnimatePresence` nos Cases/carrosséis/status do form, barra de progresso
@@ -117,13 +137,15 @@ renderizam**: preencher no config faz o conteúdo aparecer.
 - Skip link, foco visível global (`:focus-visible` em `globals.css`; branco
   dentro de `[data-section-theme="purple"]` e `[data-surface="purple"]`), HTML
   semântico, labels associados nos inputs, `aria-label` em controles só-ícone.
-- Movimento automático contínuo (marquee) precisa de controle de pausa
-  (WCAG 2.2.2).
+- Movimento automático contínuo (marquee) e troca automática de itens
+  precisam de controle visível de pausa (WCAG 2.2.2): botão do marquee e
+  `AutoplayControl`.
 - Movimento respeita `prefers-reduced-motion`: CSS via media query +
   `MotionConfig reducedMotion="user"` (desliga transform/layout, mantém
   opacidade). Valores ligados a motion values (`style={{ ... }}`) não passam
   por essa proteção: checar `useReducedMotion()` (ex.: `CountUp`, barra de
-  progresso). Sem loops infinitos decorativos (WCAG 2.2.2).
+  progresso). Sem loops infinitos decorativos (WCAG 2.2.2); a troca
+  automática em loop só com `AutoplayControl`.
 - Form de contato exige consentimento (LGPD) e linka `/privacidade`. Erros de
   validação são ligados aos campos por `aria-describedby`/`aria-invalid`, e o
   resultado do envio é anunciado por um `<output>` (role=status implícito).
@@ -138,9 +160,25 @@ renderizam**: preencher no config faz o conteúdo aparecer.
 - Roxo primário `mira-purple` (#503b7c), com `-dark` (#34264f) / `-light`
   (#8c76b8)
 - Claros: `mira-white` (#fefefe), `mira-mist` (#f5f1fa, fundo alternado),
-  `mira-lilac` (#d9cfea, acento/borda de input), `mira-line` (divisórias),
+  `mira-lilac` (#d9cfea, acento), `mira-line` (divisórias; borda de input
+  é `mira-purple-light`, 3:1 — WCAG 1.4.11),
   `mira-hatch` (fundo das fotos enquanto carregam)
 - Texto em cinza escuro (não preto): `mira-ink` (#3a3740), `mira-muted`
   (#5a5563, secundário, AA), `mira-subtle`
 - Sobre roxo: `mira-on-purple` (texto), `mira-purple-rule` (divisórias)
-- Utilitários: `animate-marquee`
+- `mira-scrim` (fundo atrás do drawer; igual em todos os temas)
+- Utilitários: `animate-marquee`, `animate-autoplay-ring`
+- **Temas** (`data-theme` no `<html>`: `light` | `dark` | `colorblind`): cada
+  tema só redefine as variáveis `--color-mira-*` em `globals.css`, então
+  componentes continuam usando os mesmos utilitários. Escolha salva em
+  `localStorage` (`mira-theme`); sem escolha, segue `prefers-color-scheme`.
+  O script `themeScript` no `<head>` aplica antes da pintura (`<html
+  suppressHydrationWarning>`). No escuro, as superfícies claras escurecem e o
+  roxo de destaque clareia (botões roxos viram lilás com texto escuro), mas
+  `[data-section-theme="purple"]`, `[data-surface="purple"]` e
+  `[data-surface="light"]` mantêm a paleta clara. Por isso: todo bloco roxo
+  com texto claro leva `data-surface="purple"` (também deixa o foco branco), e
+  a faixa de logos leva `data-surface="light"` (logos precisam de fundo
+  claro). Daltonismo: azul-marinho + âmbar, contraste AAA e links de texto
+  sublinhados. Variante `dark:` = tema escuro escolhido (ex.: a logo fica
+  clara). Amostras de tema usam `data-theme` local no elemento.

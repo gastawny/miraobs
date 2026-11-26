@@ -1,9 +1,10 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { flushSync } from "react-dom";
 import { SectionWrapper } from "@/components/layout/section-wrapper";
+import { AutoplayControl, useAutoplay } from "@/components/ui/autoplay";
 import { IconChevronDown, IconExternal } from "@/components/ui/icons";
 import { Photo } from "@/components/ui/photo";
 import {
@@ -35,11 +36,8 @@ const detailFields: { key: keyof CaseStudy; label: string }[] = [
   { key: "contribution", label: "A contribuição" },
 ];
 
-/**
- * Conteúdo de um case. `compact` (acordeão no mobile) omite rótulo e título,
- * que já estão no botão logo acima.
- */
-function CaseDetail({
+/** Texto do case (sem a foto). `compact` omite rótulo e título. */
+function CaseText({
   item,
   index,
   compact = false,
@@ -54,12 +52,7 @@ function CaseDetail({
   });
 
   return (
-    <div className={cn("flex flex-col", compact ? "gap-4" : "gap-[22px]")}>
-      <Photo
-        image={item.image}
-        sizes={compact ? "92vw" : "(min-width: 1024px) 600px, 92vw"}
-        className="aspect-[3/2] w-full"
-      />
+    <>
       {!compact && (
         <>
           <p className="text-[13px] font-bold tracking-[0.06em] text-mira-purple">
@@ -106,6 +99,68 @@ function CaseDetail({
           </a>
         </div>
       )}
+    </>
+  );
+}
+
+/**
+ * Conteúdo de um case. `compact` (acordeão no mobile) omite rótulo e título,
+ * que já estão no botão logo acima. No desktop o texto de todos os cases fica
+ * empilhado na mesma célula (só o ativo aparece; os outros, invisíveis e
+ * inertes, reservam a altura do mais longo): o painel não muda de altura a
+ * cada troca. `control` fica sobre a foto (pausar a troca automática).
+ */
+function CaseDetail({
+  item,
+  index,
+  compact = false,
+  control,
+}: {
+  item: CaseStudy;
+  index: number;
+  compact?: boolean;
+  control?: ReactNode;
+}) {
+  const gap = compact ? "gap-4" : "gap-[22px]";
+
+  return (
+    <div className={cn("flex flex-col", gap)}>
+      <div className="relative">
+        <Photo
+          image={item.image}
+          sizes={compact ? "92vw" : "(min-width: 1024px) 600px, 92vw"}
+          className="aspect-[3/2] w-full"
+        />
+        {control && <div className="absolute top-3 right-3">{control}</div>}
+      </div>
+      {compact ? (
+        <CaseText item={item} index={index} compact />
+      ) : (
+        <div className="grid">
+          {cases.items.map((other, otherIndex) =>
+            otherIndex === index ? (
+              <div
+                key={other.title}
+                className={cn("col-start-1 row-start-1 flex flex-col", gap)}
+              >
+                <CaseText item={other} index={otherIndex} />
+              </div>
+            ) : (
+              <div
+                key={other.title}
+                aria-hidden="true"
+                inert
+                className={cn(
+                  "invisible col-start-1 row-start-1 flex flex-col",
+                  gap,
+                )}
+              >
+                <CaseText item={other} index={otherIndex} />
+              </div>
+            ),
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -118,8 +173,23 @@ export function Cases() {
   const [active, setActive] = useState(0);
   const reduceMotion = useReducedMotion();
   const selected = cases.items[active];
+  // Troca o case aberto a cada 3 s (volta ao primeiro depois do último), sem
+  // rolar a página: só o clique traz o item de volta para a tela.
+  const autoplay = useAutoplay({
+    onAdvance: () => setActive((index) => (index + 1) % cases.items.length),
+  });
+
+  const control = (
+    <AutoplayControl
+      autoplay={autoplay}
+      label="dos cases"
+      className="bg-mira-white/90 text-mira-purple hover:bg-mira-white"
+    />
+  );
 
   const select = (index: number) => {
+    // Clicar em qualquer case para a troca automática.
+    autoplay.stop();
     if (index === active) return;
     // Renderiza já (o painel anterior fecha) para medir a nova posição.
     flushSync(() => setActive(index));
@@ -148,7 +218,10 @@ export function Cases() {
         intro={cases.intro}
       />
 
-      <div className="grid items-start gap-x-14 gap-y-8 lg:grid-cols-2">
+      <div
+        ref={autoplay.ref}
+        className="grid items-start gap-x-14 gap-y-8 lg:grid-cols-2"
+      >
         <Stagger
           as="ol"
           aria-label="Selecione um case"
@@ -235,7 +308,12 @@ export function Cases() {
                     }}
                     className="border-l-[3px] border-mira-purple bg-mira-mist px-4 pt-1 pb-6 lg:hidden"
                   >
-                    <CaseDetail item={item} index={index} compact />
+                    <CaseDetail
+                      item={item}
+                      index={index}
+                      compact
+                      control={control}
+                    />
                   </motion.div>
                 )}
               </RevealItem>
@@ -245,7 +323,12 @@ export function Cases() {
 
         {/* Desktop: detalhe ao lado da lista. */}
         <RevealItem className="hidden lg:block">
-          <article id={DETAIL_ID} aria-live="polite">
+          {/* Com a troca automática rodando, o leitor de tela não anuncia
+              cada case (padrão WAI de carrossel). */}
+          <article
+            id={DETAIL_ID}
+            aria-live={autoplay.running ? "off" : "polite"}
+          >
             {/* Troca suave: o case anterior sai antes do próximo entrar. */}
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
@@ -258,7 +341,7 @@ export function Cases() {
                 }}
                 exit={{ opacity: 0, y: -8, transition: { duration: 0.2 } }}
               >
-                <CaseDetail item={selected} index={active} />
+                <CaseDetail item={selected} index={active} control={control} />
               </motion.div>
             </AnimatePresence>
           </article>

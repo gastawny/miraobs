@@ -74,7 +74,7 @@ export const sections = [
   { id: "quando", label: "Quando nos chamar", theme: "mist", inNav: false },
   { id: "cases", label: "Cases", theme: "light", inNav: true },
   { id: "experiencia", label: "Experiência", theme: "mist", inNav: true },
-  { id: "metodo", label: "Método M.I.R.A.", theme: "light", inNav: false },
+  { id: "metodo", label: "Metodologia", theme: "light", inNav: true },
   { id: "movimento", label: "Em movimento", theme: "purple", inNav: false },
   { id: "parceiros", label: "Parceiros", theme: "light", inNav: false },
   { id: "contato", label: "Contato", theme: "mist", inNav: false },
@@ -149,9 +149,9 @@ export const hero = {
   pupil: { x: 0.624, y: 0.379 },
   /**
    * Onde a pupila fica no quadro da foto (fração 0–1) e a escala mínima
-   * (`zoom` × largura do quadro): a foto é escalada/deslocada para isso e a
-   * mira é desenhada nesse ponto. Mobile (< lg): o quadro é uma faixa no topo
-   * do hero, com o olho ampliado; desktop: o hero inteiro.
+   * (`zoom` × largura do quadro): a foto é escalada/deslocada para isso (é o
+   * enquadramento do olho). Mobile (< lg): o quadro é uma faixa no topo do
+   * hero, com o olho ampliado; desktop: o hero inteiro.
    */
   targets: {
     mobile: { x: 0.5, y: 0.5, zoom: 2.2 },
@@ -229,6 +229,8 @@ export const solutions: {
     tagline: string;
     description: string;
     items: string[];
+    /** Frase de apoio abaixo da lista (opcional). */
+    note?: string;
     image: ImageAsset;
   }[];
 } = {
@@ -250,6 +252,7 @@ export const solutions: {
         "Pesquisas de satisfação e NPS",
         "Desk Research e comunidades online",
       ],
+      note: "Também realizamos pesquisas e testes com públicos específicos, como pessoas com deficiência, pessoas com mobilidade reduzida e pessoas com 50 anos ou mais. Os perfis são definidos conforme o objetivo de cada estudo.",
       image: {
         src: "/images/servicos/pesquisa.webp",
         alt: "Pesquisadora conduz uma entrevista com uma jovem sentada no sofá",
@@ -546,7 +549,7 @@ export const experience: {
         "É pesquisadora voluntária no Laboratório de Neurociência do Consumo da UFPR, SINAPSENSE, onde investiga o comportamento de consumo de diferentes grupos da população brasileira.",
     },
     {
-      title: "Comunidade Beleza Livre",
+      title: "Comunidade de Pesquisa Online",
       description:
         "Desenvolveu com a Ipsos e o Grupo Boticário a primeira comunidade online de pesquisa com grupos minorizados do varejo brasileiro.",
     },
@@ -796,7 +799,7 @@ export const partners: {
     { name: "Amanda Brandão", org: "The Glass Room" },
     { name: "Beatriz Santa Rita", org: "Diverse" },
     { name: "Cassiano Albuquerque", org: "Cassi.ai" },
-    { name: "Tizi Weber" },
+    { name: "Tizi Weber", org: "Pesquisa de consumo" },
     { name: "Janaina Bernardino", org: "Siloé Consultoria" },
     { name: "Luanny Faustino", org: "La Mira Coletiva" },
   ],
@@ -818,7 +821,6 @@ export const partners: {
         "Fiquei deslumbrada ao ver uma profissional que não pertence a nenhuma classe minorizada ser tão amplamente engajada nessa causa.",
         "Seu papel como profissional impacta uma sociedade inteira, dando vez e voz àqueles que desejam ser ouvidos. Além disso, abre os olhos do mercado para o quanto essa necessidade é cada vez mais urgente.",
         "Seu trabalho é extremamente impactante. Ele não fala apenas por meio dos números, mas também pelo olhar daqueles que clamam por representatividade e acolhimento.",
-        "Que você alcance palcos cada vez maiores para expandir esse projeto tão lindo — tão urgente, tão real e tão necessário à sociedade.",
       ],
       name: "Nayara Chalitta",
       role: "Coordenação do Congresso ABC",
